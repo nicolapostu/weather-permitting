@@ -3,8 +3,8 @@
 ## Now
 
 - **Phase:** 0
-- **Next task:** P0.4
-- **Last green check:** `bash tools/check.sh` printed `check: OK` on 1 January 2027 (Windows, Godot 4.8.stable.official.6b1d9928d) with P0.3 merged: lint 19 files, unit 19 tests, net_probe OK
+- **Next task:** P1.1
+- **Last green check:** `bash tools/check.sh` printed `check: OK` on 1 January 2027 (Windows, Godot 4.8.stable.official.6b1d9928d) with P0.4 merged: lint 28 files, unit 25 tests, scene 5 tests, net_probe OK
 - **Waiting on the developer:** `GODOT_BIN` set in your shell (`D:/PATH_Programs/Godot_v4.8-stable_win64_console.exe`), and the rest of January in docs/YOUR_TASKS.md
 
 ## How to work this plan
@@ -46,8 +46,9 @@ The kit already contains a working project skeleton, a test runner, a screenshot
 - [x] **P0.3 Steam plugin and the fake.** Install the GodotSteam 4.24 GDExtension in `addons/godotsteam`, then deny edits there in `.claude/settings.json`, as for GUT. Write `SteamService` with `SteamLive` and `SteamFake` (ARCHITECTURE 9). Choose at boot; `--steam=fake` forces the fake.
   - Done when: with Steam closed, `--smoke` exits 0 and logs `steam: fake`; unit tests cover the fake's identity and inventory; the class name and the calls listed in ARCHITECTURE 9 are confirmed against the installed plugin and corrected there if wrong; the developer confirms that with Steam running and App ID 480 the log shows their persona name.
   - Evidence (1 January 2027): with Steam closed, `godot --headless --path . -- --smoke` printed `steam: fake` and exited 0 (also with `--steam=fake`, and from the exported Windows build); `tests/unit/test_steam_fake.gd` (11 tests) covers the fake's identity and inventory and `tests/unit/test_steam_service.gd` (6 tests) the choice of service, the flat 4.24 inventory rows and the rule that only `src/platform` names `Steam`; full check `lint: 19 files checked, 0 failed`, `unit: 19 tests in 3 of 3 files`, `net_probe: OK`, `check: OK`; ARCHITECTURE 9 was checked against the installed extension (ClassDB, the v4.24-gde source and the binaries) and corrected: `SteamMultiplayerPeer`, `virtual_port`, `steamInitEx(app_id, embed_callbacks)`, flat `getResultItems` and `getItemsWithPrices` rows, no `addStatInt` or `activateAchievement`; with Steam running and App ID 480 the log showed `steam: live Spectr`, and the developer confirmed that is their persona name.
-- [ ] **P0.4 Logs that tell the truth.** A `Log` helper with levels and a category, a rotating file in `user://logs`, and a counter of script errors that tests can read.
+- [x] **P0.4 Logs that tell the truth.** A `Log` helper with levels and a category, a rotating file in `user://logs`, and a counter of script errors that tests can read.
   - Done when: a scene or network test fails if any script error is logged during it, proved by a test that causes one on purpose.
+  - Evidence (1 January 2027): `src/log/log.gd` writes `2027-01-01T12:00:00 [WARN] [unit_format] hello 123` to the console and to `user://logs/game.log`, which rotates to `game.1.log` to `game.3.log` at 64 KiB (`test_a_line_is_timestamp_level_category_message`, `test_rotation_keeps_the_folder_bounded`); the counter reads 0, 0, 1, 2 for no error, a `push_error`, one and two real script errors (`test_counter_sees_real_script_errors`); `tools/check.sh` fails any test step whose log holds `SCRIPT ERROR: `, proved on purpose by `tests/scene/test_error_harness.gd`, which runs GUT on a fixture whose four hooks each log a real script error (GUT exits 0 with its test passing, the harness exits 1), and by `tests/net/test_harness_script_errors.sh` with a real process; an independent review repeated it with its own hook error (`check: FAILED at scene (script errors in the log)`); full check on `main`: `lint: 28 files checked, 0 failed`, `unit: 25 tests in 4 of 4 files`, `scene: 5 tests in 2 of 2 files`, `net_probe: OK`, `test_harness_script_errors: OK`, `check: OK`.
 
 ## Phase 1: Rules without a screen
 

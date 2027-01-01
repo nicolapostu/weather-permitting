@@ -18,3 +18,4 @@ Newest at the bottom. One line on what, one on why. "Report" is the market repor
 | 12 | Items are built after the 30-day gate, content before it | the playtest needs five weeks to answer, and content is useful whatever it says | reorders it |
 | 13 | Stray storms from week one | the best thing in the game should not wait for the fourth permit | not covered |
 | 14 | Steam's item calls (windfall, mend, store prices, buy) answer "not available yet" until `content/wearables.json` exists | the ids they take are content, and inventing them now would break "ids never change once shipped" | not covered |
+| 15 | `tools/check.sh` fails a test step when that step's own log holds `SCRIPT ERROR: `; a test that starts a Godot child and keeps its output must assert on that output itself | a runner can only read the log it writes, and `Log` is not yet safe when several processes write it (fix with P3.1) | not covered |
