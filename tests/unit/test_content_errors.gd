@@ -56,6 +56,24 @@ func test_mistakes_fixture_holds_exactly_those_four() -> void:
 		assert_true(str(result.errors[3]).begins_with(FIXTURES.path_join("mistakes/upgrades.json")))
 
 
+func test_non_positive_wet_max_is_reported() -> void:
+	var result: ContentLoadResult = _load("bad_ground")
+	assert_false(result.is_ok())
+	_assert_error(result, "bad_ground/tuning.json", "ground", "wet_max", "must be at least 1")
+
+
+func test_inverted_temperature_range_is_reported() -> void:
+	var result: ContentLoadResult = _load("bad_ground")
+	assert_false(result.is_ok())
+	_assert_error(result, "bad_ground/tuning.json", "ground", "temp_max", "must be greater than temp_min")
+
+
+func test_bad_ground_fixture_holds_exactly_those_two() -> void:
+	var result: ContentLoadResult = _load("bad_ground")
+	assert_eq(result.errors.size(), 2, "unexpected errors: %s" % [result.messages()])
+	print("content errors: bad_ground reports %s" % str(result.messages()))
+
+
 func test_missing_string_key_is_reported() -> void:
 	var result: ContentLoadResult = _load("missing_string")
 	assert_eq(result.errors.size(), 1, "unexpected errors: %s" % [result.messages()])

@@ -587,6 +587,8 @@ static func _load_tuning(file: String, content: Content, errors: Array[ContentEr
 		ground.live_puddle_sit_s = ground_entry.positive("live_puddle_sit_s")
 		ground.stop_dry_m = ground_entry.non_negative("stop_dry_m")
 		ground.stop_ice_m = ground_entry.positive("stop_ice_m")
+		if ground_entry.ok("temp_min") and ground_entry.ok("temp_max") and ground.temp_max <= ground.temp_min:
+			ground_entry.add("temp_max", "must be greater than temp_min, got %d <= %d" % [ground.temp_max, ground.temp_min])
 		tuning.ground = ground
 	var town_entry: Entry = root.section("town")
 	if town_entry != null:

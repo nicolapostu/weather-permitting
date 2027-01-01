@@ -1,0 +1,104 @@
+{
+  "cloud_sizes": [
+    {"id": "s", "radius_m": 0.7, "lift_n": 120, "rain_s": 15, "mass_kg": 6, "spring_n_per_m": 90, "damping_ns_per_m": 18, "drag_ns_per_m": 9, "drizzle_wet_per_s": 20, "drizzle_radius_m": 1.2},
+    {"id": "m", "radius_m": 1.1, "lift_n": 320, "rain_s": 25, "mass_kg": 14, "spring_n_per_m": 200, "damping_ns_per_m": 40, "drag_ns_per_m": 20, "drizzle_wet_per_s": 30, "drizzle_radius_m": 1.8},
+    {"id": "l", "radius_m": 1.6, "lift_n": 820, "rain_s": 40, "mass_kg": 30, "spring_n_per_m": 420, "damping_ns_per_m": 90, "drag_ns_per_m": 42, "drizzle_wet_per_s": 40, "drizzle_radius_m": 2.5}
+  ],
+  "player": {"walk_mps": 4, "run_mps": 6, "mass_kg": 70, "grip_dry_mps2": 30, "grip_ice_mps2": 2, "grip_air_mps2": 4},
+  "rope": {"rest_m": 1.5, "hand_height_m": 1.2, "dropped_rise_m": 7, "max_hand_mps": 12},
+  "umbrella": {"fall_speed_mps": 2.5, "hook_reach_m": 5},
+  "mood": {
+    "shout_in_m": 8,
+    "shout_fade_m": 14,
+    "shout_gain_per_db_s": 3,
+    "shout_gain_max_s": 45,
+    "soft_loss_s": 4,
+    "quiet_loss_s": 1.5,
+    "pat_loss_s": 10,
+    "hum_loss_s": 5,
+    "bump_gain_per_mps": 6,
+    "bump_free_mps": 1.5,
+    "lightning_in_m": 12,
+    "lightning_gain": 25
+  },
+  "hearing": {
+    "interval_s": 0.05,
+    "voiced_above_floor_db": 8,
+    "noise_floor_start_db": -60,
+    "noise_floor_steady_s": 1.0,
+    "noise_floor_steady_range_db": 3.0,
+    "noise_floor_memory_s": 120.0,
+    "noise_floor_dropout_s": 0.5,
+    "baseline_window_s": 20,
+    "baseline_start_db": -26,
+    "shout_db": 9,
+    "soft_min_db": -12,
+    "soft_max_db": -4
+  },
+  "ground": {
+    "wet_min": 0,
+    "wet_max": 0,
+    "temp_min": 50,
+    "temp_max": -50,
+    "snow_min": 0,
+    "snow_max": 255,
+    "damp_wet": 40,
+    "soaked_wet": 100,
+    "puddle_wet": 120,
+    "ice_wet": 60,
+    "ice_temp": -40,
+    "snow_cover": 60,
+    "dry_wet_below": 40,
+    "dry_snow_below": 20,
+    "runoff_mps": 1,
+    "step_hz": 5,
+    "live_puddle_s": 3,
+    "live_puddle_sit_s": 2,
+    "stop_dry_m": 0.3,
+    "stop_ice_m": 3
+  },
+  "town": {
+    "looks": 4
+  },
+  "pay": {
+    "base": 55,
+    "per_permit_beyond": 22,
+    "free_permits": 2,
+    "max_tip_share": 0.3,
+    "broken_keep_ticket_share": 0.5,
+    "broken_keep_fine": 15,
+    "rainbow_tip_multiplier": 2,
+    "overhead_share": 0.1
+  },
+  "reactions": {
+    "sun_warm_temp": 2,
+    "sun_melt_snow": 8,
+    "sun_steam_wet": 4,
+    "frost_snow": 12,
+    "frost_thicken_wet": 8,
+    "breeze_dry_wet": 1,
+    "breeze_dry_every_steps": 5,
+    "breeze_drift_snow": 8,
+    "fog_damp_wet": 1,
+    "fog_damp_every_steps": 5,
+    "fog_patch_radius_m": 1.5,
+    "fog_patch_density": 50,
+    "thunder_flood_max_cells": 200,
+    "thunder_crater_snow": 30
+  },
+  "scripted_teams": {
+    "step_s": 0.1,
+    "haul_s": 45,
+    "talk_hold_s": 2,
+    "level_spread_db": 5,
+    "burst_spread_db": 3,
+    "yelp_s": 0.8,
+    "bump_min_mps": 1,
+    "bump_max_mps": 4.5,
+    "teams": [
+      {"id": "careful", "talk_share": 0.25, "usual_db": -3, "burst_every_s": 200, "burst_db": 12, "burst_s": 0.8, "bump_every_s": 33, "yelp_share": 0.1},
+      {"id": "ordinary", "talk_share": 0.45, "usual_db": 0, "burst_every_s": 50, "burst_db": 15, "burst_s": 1.2, "bump_every_s": 18, "yelp_share": 0.4},
+      {"id": "chaotic", "talk_share": 0.7, "usual_db": 2, "burst_every_s": 20, "burst_db": 18, "burst_s": 1.6, "bump_every_s": 11, "yelp_share": 0.7}
+    ]
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "elements": [
+    {"id": "drizzle", "name_key": "element.drizzle.name", "temper": 1.0, "wind_mps": 0},
+    {"id": "breeze", "name_key": "element.breeze.name", "temper": 1.1, "wind_mps": 3},
+    {"id": "sun", "name_key": "element.sun.name", "temper": 0.7, "wind_mps": 0},
+    {"id": "frost", "name_key": "element.frost.name", "temper": 0.9, "wind_mps": 0},
+    {"id": "fog", "name_key": "element.fog.name", "temper": 0.6, "wind_mps": 0},
+    {"id": "thunder", "name_key": "element.thunder.name", "temper": 1.5, "wind_mps": 0}
+  ],
+  "mood": {
+    "min": 0,
+    "max": 100,
+    "bands": [
+      {"id": "calm", "name_key": "mood.calm.name", "low": 0, "high": 39},
+      {"id": "uneasy", "name_key": "mood.uneasy.name", "low": 40, "high": 69},
+      {"id": "upset", "name_key": "mood.upset.name", "low": 70, "high": 99}
+    ],
+    "goes_off_at": 100,
+    "release_share": 0.4,
+    "release_s": 4.0,
+    "thunder_strikes": 3,
+    "after_goes_off": 30
+  }
+}
