@@ -8,3 +8,4 @@ One line for every shipped asset and string file. Steam's content survey is answ
 | `spikes/look/*` | script written by Claude | yours | no, reference |
 | `addons/gut` | GUT contributors | MIT | no, test tool |
 | `addons/godotsteam` | GodotSteam contributors | MIT | yes, Steam bridge |
+| `content/*.json`, `content/strings/en.csv` | written by Claude from `docs/DESIGN.md` and `docs/ECONOMY.md`, 1 January 2027 | yours | yes, all of it |

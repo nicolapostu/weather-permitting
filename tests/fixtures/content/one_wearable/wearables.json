@@ -1,0 +1,5 @@
+{
+  "items": [
+    {"itemdefid": 1001, "id": "deckchair", "name_key": "wearable.deckchair.name", "tag_key": "wearable.deckchair.tag", "slot": "umbrella", "source": "windfall", "warning": "yellow", "tradable": true, "marketable": true}
+  ]
+}

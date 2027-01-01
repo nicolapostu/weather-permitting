@@ -8,6 +8,15 @@ func _ready() -> void:
 		ProjectSettings.get_setting("application/config/version"),
 		Engine.get_version_info()["string"],
 	])
+	var loaded: ContentLoadResult = ContentLoader.load_all()
+	if not loaded.is_ok():
+		# ARCHITECTURE 11: name every problem and stop a development build.
+		for line: String in loaded.messages():
+			push_error("content: %s" % line)
+		if OS.is_debug_build():
+			get_tree().quit(1)
+		return
+	print("content: ok")
 	var service: SteamService = SteamService.choose(_has_flag("--steam=fake"))
 	if service is SteamFake:
 		print("steam: fake")

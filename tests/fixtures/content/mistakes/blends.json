@@ -1,0 +1,19 @@
+{
+  "blends": [
+    {"id": "squall", "name_key": "blend.squall.name", "quirk_key": "blend.squall.quirk", "elements": ["drizzle", "storm"], "launch": true},
+    {"id": "sun_shower", "name_key": "blend.sun_shower.name", "quirk_key": "blend.sun_shower.quirk", "elements": ["drizzle", "sun"], "launch": true},
+    {"id": "hail", "name_key": "blend.hail.name", "quirk_key": "blend.hail.quirk", "elements": ["drizzle", "frost"], "launch": true},
+    {"id": "mizzle", "name_key": "blend.mizzle.name", "quirk_key": "blend.mizzle.quirk", "elements": ["drizzle", "fog"], "launch": true},
+    {"id": "downpour", "name_key": "blend.downpour.name", "quirk_key": "blend.downpour.quirk", "elements": ["drizzle", "thunder"], "launch": true},
+    {"id": "thermal", "name_key": "blend.thermal.name", "quirk_key": "blend.thermal.quirk", "elements": ["breeze", "sun"], "launch": true},
+    {"id": "northerly", "name_key": "blend.northerly.name", "quirk_key": "blend.northerly.quirk", "elements": ["breeze", "frost"], "launch": false},
+    {"id": "haar", "name_key": "blend.haar.name", "quirk_key": "blend.haar.quirk", "elements": ["breeze", "fog"], "launch": true},
+    {"id": "twister", "name_key": "blend.twister.name", "quirk_key": "blend.twister.quirk", "elements": ["breeze", "thunder"], "launch": false},
+    {"id": "diamond_dust", "name_key": "blend.diamond_dust.name", "quirk_key": "blend.diamond_dust.quirk", "elements": ["sun", "frost"], "launch": true},
+    {"id": "fogbow", "name_key": "blend.fogbow.name", "quirk_key": "blend.fogbow.quirk", "elements": ["sun", "fog"], "launch": false},
+    {"id": "heat_lightning", "name_key": "blend.heat_lightning.name", "quirk_key": "blend.heat_lightning.quirk", "elements": ["sun", "thunder"], "launch": false},
+    {"id": "rime", "name_key": "blend.rime.name", "quirk_key": "blend.rime.quirk", "elements": ["frost", "fog"], "launch": false},
+    {"id": "thundersnow", "name_key": "blend.thundersnow.name", "quirk_key": "blend.thundersnow.quirk", "elements": ["frost", "thunder"], "launch": true},
+    {"id": "ball_lightning", "name_key": "blend.ball_lightning.name", "quirk_key": "blend.ball_lightning.quirk", "elements": ["fog", "thunder"], "launch": false}
+  ]
+}

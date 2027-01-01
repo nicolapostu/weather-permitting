@@ -1,0 +1,11 @@
+{
+  "upgrades": [
+    {"id": "yard", "name_key": "upgrade.yard.name", "does_key": "upgrade.yard.does", "prices": [100, 500, 1800]},
+    {"id": "rope_rack", "name_key": "upgrade.rope_rack.name", "does_key": "upgrade.rope_rack.does", "prices": [150, 700, 2000]},
+    {"id": "gramophone", "name_key": "upgrade.gramophone.name", "does_key": "upgrade.gramophone.does", "prices": [200, 800, 2400]},
+    {"id": "still", "name_key": "upgrade.still.name", "does_key": "upgrade.still.does", "prices": [200, 900, 2600]},
+    {"id": "cold_store", "name_key": "upgrade.cold_store.name", "does_key": "upgrade.cold_store.does", "prices": [250, 1000, 3000]},
+    {"id": "barrow", "name_key": "upgrade.barrow.name", "does_key": "upgrade.barrow.does", "prices": [300, 1100, 3200]},
+    {"id": "yard", "name_key": "upgrade.yard.name", "does_key": "upgrade.yard.does", "prices": [100, 500, 1800]}
+  ]
+}

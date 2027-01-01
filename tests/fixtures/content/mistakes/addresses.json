@@ -1,0 +1,16 @@
+{
+  "addresses": [
+    {"id": "depot", "name_key": "address.depot.name", "who_key": "address.depot.who", "wants_key": "address.depot.wants", "goes_wrong_key": "address.depot.goes_wrong", "slice": true},
+    {"id": "windmill", "name_key": "address.windmill.name", "who_key": "address.windmill.who", "wants_key": "address.windmill.wants", "goes_wrong_key": "address.windmill.goes_wrong", "slice": false},
+    {"id": "glasshouse", "name_key": "address.glasshouse.name", "who_key": "address.glasshouse.who", "wants_key": "address.glasshouse.wants", "goes_wrong_key": "address.glasshouse.goes_wrong", "slice": false},
+    {"id": "school", "name_key": "address.school.name", "who_key": "address.school.who", "wants_key": "address.school.wants", "goes_wrong_key": "address.school.goes_wrong", "slice": false},
+    {"id": "allotments", "name_key": "address.allotments.name", "who_key": "address.allotments.who", "wants_key": "address.allotments.wants", "goes_wrong_key": "address.allotments.goes_wrong", "slice": true},
+    {"id": "st_swithins", "name_key": "address.st_swithins.name", "who_key": "address.st_swithins.who", "wants_key": "address.st_swithins.wants", "goes_wrong_key": "address.st_swithins.goes_wrong", "slice": false},
+    {"id": "laundry", "name_key": "address.laundry.name", "who_key": "address.laundry.who", "wants_key": "address.laundry.wants", "goes_wrong_key": "address.laundry.goes_wrong", "slice": true},
+    {"id": "bandstand", "name_key": "address.bandstand.name", "who_key": "address.bandstand.who", "wants_key": "address.bandstand.wants", "goes_wrong_key": "address.bandstand.goes_wrong", "slice": true},
+    {"id": "green", "who_key": "address.green.who", "wants_key": "address.green.wants", "goes_wrong_key": "address.green.goes_wrong", "slice": false},
+    {"id": "workshop", "name_key": "address.workshop.name", "who_key": "address.workshop.who", "wants_key": "address.workshop.wants", "goes_wrong_key": "address.workshop.goes_wrong", "slice": false},
+    {"id": "pond", "name_key": "address.pond.name", "who_key": "address.pond.who", "wants_key": "address.pond.wants", "goes_wrong_key": "address.pond.goes_wrong", "slice": true},
+    {"id": "harbour_steps", "name_key": "address.harbour_steps.name", "who_key": "address.harbour_steps.who", "wants_key": "address.harbour_steps.wants", "goes_wrong_key": "address.harbour_steps.goes_wrong", "slice": false}
+  ]
+}

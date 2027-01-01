@@ -2,9 +2,9 @@
 
 ## Now
 
-- **Phase:** 0
-- **Next task:** P1.1
-- **Last green check:** `bash tools/check.sh` printed `check: OK` on 1 January 2027 (Windows, Godot 4.8.stable.official.6b1d9928d) with P0.4 merged: lint 28 files, unit 25 tests, scene 5 tests, net_probe OK
+- **Phase:** 1
+- **Next task:** P1.2 (P1.4 and P1.5 are in progress beside it)
+- **Last green check:** `bash tools/check.sh` printed `check: OK` on 1 January 2027 (Windows, Godot 4.8.stable.official.6b1d9928d) with P1.1 merged: lint 49 files, unit 62 tests, scene 5 tests, net_probe OK
 - **Waiting on the developer:** `GODOT_BIN` set in your shell (`D:/PATH_Programs/Godot_v4.8-stable_win64_console.exe`), and the rest of January in docs/YOUR_TASKS.md
 
 ## How to work this plan
@@ -54,8 +54,9 @@ The kit already contains a working project skeleton, a test runner, a screenshot
 
 Everything in `src/sim`, test first, no nodes. `/goal` works well here: every result is a number.
 
-- [ ] **P1.1 Content loader.** Typed definitions in `src/data` from the JSON files in ARCHITECTURE 11, with the values from DESIGN. Errors name file, entry and field.
+- [x] **P1.1 Content loader.** Typed definitions in `src/data` from the JSON files in ARCHITECTURE 11, with the values from DESIGN. Errors name file, entry and field.
   - Done when: all files load; a fixture with each kind of mistake (missing field, unknown id, wrong type, duplicate id) produces a readable error; no gameplay number from DESIGN appears in `src/`.
+  - Evidence (1 January 2027, Windows, Godot 4.8.stable.official.6b1d9928d): all nine content files load with no error in the project and in the exported Windows build (`test_content_loads_without_errors`; `build/windows/WeatherPermitting.exe --headless -- --smoke` printed `content: ok` with the text read from the imported translation, because the exported pack holds no CSV: `test_content_loads_from_the_imported_strings`, `test_imported_strings_answer_every_key`); the fixture `tests/fixtures/content/mistakes` gives exactly four errors, one of each kind: `mistakes/addresses.json: entry 'green': field 'name_key': missing field`, `mistakes/permits.json: entry 'fog': field 'price': expected a whole number, got string`, `mistakes/blends.json: entry 'squall': field 'elements[1]': unknown element id 'storm'`, `mistakes/upgrades.json: entry 'yard': field 'id': duplicate id 'yard'`; `test_no_design_number_appears_in_src` finds no DESIGN number in `src/`; full check: `lint: 49 files checked, 0 failed`, `unit: 62 tests in 7 of 7 files`, `scene: 5 tests in 2 of 2 files`, `net_probe: OK`, `test_harness_script_errors: OK`, `check: OK`; an independent review repeated the check, the export and the four error strings and passed all three clauses.
 - [ ] **P1.2 Ground.** `GroundGrid` as in ARCHITECTURE 4. Use the spike for the algorithm, not the code.
   - Done when: water is conserved apart from what is added and evaporated; a large storm's runoff is 12 to 25 m below it after 20 s; two runs of 2,000 steps from one seed have equal hashes; applying the deltas to an old copy gives the new state; the cost of a step is printed in the test log.
 - [ ] **P1.3 Reactions and strikes.** The table in DESIGN 6 as data plus one function. Lightning floods through connected puddle cells, 200 at most.

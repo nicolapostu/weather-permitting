@@ -1,0 +1,133 @@
+keys,en
+element.drizzle.name,Drizzle
+element.breeze.name,Breeze
+element.sun.name,Sun
+element.frost.name,Frost
+element.fog.name,Fog
+element.thunder.name,Thunder
+mood.calm.name,Calm
+mood.uneasy.name,Uneasy
+mood.upset.name,Upset
+permit.drizzle.name,Drizzle
+permit.breeze.name,Breeze
+permit.sun.name,Sun
+permit.frost.name,Frost
+permit.fog.name,Fog
+permit.thunder.name,Thunder
+blend.squall.name,Squall
+blend.squall.quirk,"Sideways rain, gets through windows"
+blend.sun_shower.name,Sun Shower
+blend.sun_shower.quirk,Carries its own rainbow
+blend.hail.name,Hail
+blend.hail.quirk,"Bounces, breaks glass"
+blend.mizzle.name,Mizzle
+blend.mizzle.quirk,"Soaks without puddles, so nothing runs downhill"
+blend.downpour.name,Downpour
+blend.downpour.quirk,"A plot in 5 s, a strike every 6 s"
+blend.thermal.name,Thermal
+blend.thermal.quirk,An updraft that lifts people to the rooftops
+blend.northerly.name,Northerly
+blend.northerly.quirk,Freezes and shoves
+blend.haar.name,Haar
+blend.haar.quirk,A fog bank that rolls downhill by itself
+blend.twister.name,Twister
+blend.twister.quirk,Picks up whatever is not nailed down
+blend.diamond_dust.name,Diamond Dust
+blend.diamond_dust.quirk,Settles every cloud within 10 m
+blend.fogbow.name,Fogbow
+blend.fogbow.quirk,A rainbow that lasts all shift
+blend.heat_lightning.name,Heat Lightning
+blend.heat_lightning.quirk,Strikes without a sound
+blend.rime.name,Rime
+blend.rime.quirk,"Ice on everything, umbrellas included"
+blend.thundersnow.name,Thundersnow
+blend.thundersnow.quirk,Snow cover and strikes
+blend.ball_lightning.name,Ball Lightning
+blend.ball_lightning.quirk,Follows the loudest player
+address.depot.name,Merriweather's Depot
+address.depot.who,"Nan, Clement"
+address.depot.wants,home
+address.depot.goes_wrong,Clement wakes up
+address.windmill.name,Crumb's Windmill
+address.windmill.who,the Crumbs
+address.windmill.wants,Breeze
+address.windmill.goes_wrong,flour meets rain
+address.glasshouse.name,Hale's Glasshouse
+address.glasshouse.who,Professor Hale
+address.glasshouse.wants,"Sun, Fog"
+address.glasshouse.goes_wrong,"hail, or a loud strike, breaks panes"
+address.school.name,The School
+address.school.who,Miss Flood
+address.school.wants,Snow
+address.school.goes_wrong,playtime: the noise upsets clouds
+address.allotments.name,The Allotments
+address.allotments.who,Mr Tansy
+address.allotments.wants,Drizzle
+address.allotments.goes_wrong,frost; and the runoff goes to Mrs Pell
+address.st_swithins.name,St Swithin's
+address.st_swithins.who,Mr Toll
+address.st_swithins.wants,Thunder
+address.st_swithins.goes_wrong,the bell rings on the half shift
+address.laundry.name,Pell's Laundry
+address.laundry.who,Mrs Pell
+address.laundry.wants,"Breeze, Sun, peace"
+address.laundry.goes_wrong,"anything wet, from anywhere uphill"
+address.bandstand.name,The Bandstand
+address.bandstand.who,the Silver Band
+address.bandstand.wants,"Fog, rainbows"
+address.bandstand.goes_wrong,brass instruments and lightning
+address.green.name,The Green
+address.green.who,"birthdays, fetes"
+address.green.wants,"live clouds, rainbows, wind for kites"
+address.green.goes_wrong,children shout
+address.workshop.name,Watt's Workshop
+address.workshop.who,Miss Watt
+address.workshop.wants,Thunder
+address.workshop.goes_wrong,nothing; she is delighted
+address.pond.name,The Pond
+address.pond.who,"Skating Club, ducks"
+address.pond.wants,"Drizzle, Frost"
+address.pond.goes_wrong,thaws with people on it
+address.harbour_steps.name,Harbour Steps
+address.harbour_steps.who,Captain Ebb
+address.harbour_steps.wants,"Fog, collections"
+address.harbour_steps.goes_wrong,it is the bottom of the hill
+upgrade.yard.name,Yard
+upgrade.yard.does,"room, paths, somewhere to hang signs"
+upgrade.rope_rack.name,Rope rack
+upgrade.rope_rack.does,longer rope; a second and third rope to hand
+upgrade.gramophone.name,Gramophone
+upgrade.gramophone.does,"calms clouds near the depot, then across the square"
+upgrade.still.name,Still
+upgrade.still.does,brews faster; M then L clouds sooner
+upgrade.cold_store.name,Cold store
+upgrade.cold_store.does,"keeps 1, 2, 3 finished clouds for the next shift"
+upgrade.barrow.name,Barrow
+upgrade.barrow.does,"wheels one S cloud, then M, then a pair"
+template.soak.name,Soak
+template.dry.name,Dry
+template.freeze.name,Freeze
+template.snow.name,Snow
+template.fog_in.name,Fog in
+template.wind.name,Wind
+template.strike.name,Strike
+template.rainbow.name,Rainbow
+template.live_delivery.name,Live delivery
+template.collection.name,Collection
+keep.keep_dry.name,keep dry
+keep.keep_quiet.name,keep quiet
+keep.no_frost.name,no frost
+keep.no_lightning.name,no lightning
+ticket.allotments_soak,"Beans are sulking. A good soak, please, and mind Mrs Pell."
+ticket.laundry_dry,It was dry when I hung it out.
+ticket.pond_freeze,"Solid enough for the Major, please."
+ticket.school_snow,Thirty children have asked for a snow day. So have I.
+ticket.bandstand_fog_in,Enough fog that nobody sees who comes in late.
+ticket.windmill_wind,"No wind, no flour. No flour, no buns. You see how this affects you."
+ticket.st_swithins_strike,The clock stopped at ten past four. One bolt. One.
+ticket.green_rainbow,It's for the photographs.
+ticket.green_live_delivery,She's six and wants a cloud. A nice one.
+ticket.harbour_steps_collection,There's a wild one down here. It's eaten the bunting.
+ticket.laundry_keep_dry,I am paying you to do nothing. Do it carefully.
+wearable.deckchair.name,The Deckchair
+wearable.deckchair.tag,Blew off the pier in 1974. The deckchair is still looking for it.

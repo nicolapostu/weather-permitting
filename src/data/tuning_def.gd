@@ -1,0 +1,135 @@
+class_name TuningDef
+extends RefCounted
+## content/tuning.json: the numbers the sim reads from content. Values marked
+## (tune) in DESIGN live here, along with the constants the sim takes from
+## ARCHITECTURE 4, 5 and 6 and the player numbers from DESIGN 5.
+
+class CloudSize:
+	extends RefCounted
+	## One cloud size: DESIGN 4 sizes, ARCHITECTURE 5 forces and ARCHITECTURE 4
+	## drizzle output.
+
+	var id: String = ""
+	var radius_m: float = 0.0
+	var lift_n: float = 0.0
+	var rain_s: float = 0.0
+	var mass_kg: float = 0.0
+	var spring_n_per_m: float = 0.0
+	var damping_ns_per_m: float = 0.0
+	var drag_ns_per_m: float = 0.0
+	var drizzle_wet_per_s: float = 0.0
+	var drizzle_radius_m: float = 0.0
+
+
+class Player:
+	extends RefCounted
+	## DESIGN 5: walk, run and body mass.
+
+	var walk_mps: float = 0.0
+	var run_mps: float = 0.0
+	var mass_kg: float = 0.0
+
+
+class Rope:
+	extends RefCounted
+	## DESIGN 5 and ARCHITECTURE 5.
+
+	var rest_m: float = 0.0
+	var hand_height_m: float = 0.0
+	var dropped_rise_m: float = 0.0
+
+
+class Umbrella:
+	extends RefCounted
+	## DESIGN 5.
+
+	var fall_speed_mps: float = 0.0
+	var hook_reach_m: float = 0.0
+
+
+class Mood:
+	extends RefCounted
+	## What changes mood, per second (DESIGN 4, tune). Losses are stored as
+	## positive amounts per second; the sim subtracts them.
+
+	var shout_in_m: float = 0.0
+	var shout_fade_m: float = 0.0
+	var shout_gain_per_db_s: float = 0.0
+	var shout_gain_max_s: float = 0.0
+	var soft_loss_s: float = 0.0
+	var quiet_loss_s: float = 0.0
+	var pat_loss_s: float = 0.0
+	var hum_loss_s: float = 0.0
+	var bump_gain_per_mps: float = 0.0
+	var bump_free_mps: float = 0.0
+	var lightning_in_m: float = 0.0
+	var lightning_gain: float = 0.0
+
+
+class Hearing:
+	extends RefCounted
+	## Loudness measurement (ARCHITECTURE 6).
+
+	var interval_s: float = 0.0
+	var voiced_above_floor_db: float = 0.0
+	var baseline_window_s: float = 0.0
+	var baseline_start_db: float = 0.0
+	var shout_db: float = 0.0
+	var soft_min_db: float = 0.0
+	var soft_max_db: float = 0.0
+
+
+class Ground:
+	extends RefCounted
+	## Ground scale and state thresholds (ARCHITECTURE 4) and the ground rules
+	## in DESIGN 6.
+
+	var wet_min: int = 0
+	var wet_max: int = 0
+	var temp_min: int = 0
+	var temp_max: int = 0
+	var snow_min: int = 0
+	var snow_max: int = 0
+	var damp_wet: int = 0
+	var soaked_wet: int = 0
+	var puddle_wet: int = 0
+	var ice_wet: int = 0
+	var ice_temp: int = 0
+	var snow_cover: int = 0
+	var dry_wet_below: int = 0
+	var dry_snow_below: int = 0
+	var runoff_mps: float = 0.0
+	var live_puddle_s: float = 0.0
+	var live_puddle_sit_s: float = 0.0
+	var stop_dry_m: float = 0.0
+	var stop_ice_m: float = 0.0
+
+
+class Pay:
+	extends RefCounted
+	## DESIGN 7 pay (tune) and the rainbow tip rule in DESIGN 6.
+
+	var base: int = 0
+	var per_permit_beyond: int = 0
+	var free_permits: int = 0
+	var max_tip_share: float = 0.0
+	var broken_keep_ticket_share: float = 0.0
+	var broken_keep_fine: int = 0
+	var rainbow_tip_multiplier: float = 0.0
+
+
+var cloud_sizes: Array[CloudSize] = []
+var player: Player = null
+var rope: Rope = null
+var umbrella: Umbrella = null
+var mood: Mood = null
+var hearing: Hearing = null
+var ground: Ground = null
+var pay: Pay = null
+
+
+func cloud_size(id: String) -> CloudSize:
+	for size_def: CloudSize in cloud_sizes:
+		if size_def.id == id:
+			return size_def
+	return null

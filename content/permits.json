@@ -1,0 +1,10 @@
+{
+  "permits": [
+    {"id": "drizzle", "name_key": "permit.drizzle.name", "element": "drizzle", "price": 0, "starts_owned": true},
+    {"id": "breeze", "name_key": "permit.breeze.name", "element": "breeze", "price": 0, "starts_owned": true},
+    {"id": "sun", "name_key": "permit.sun.name", "element": "sun", "price": 300, "starts_owned": false},
+    {"id": "frost", "name_key": "permit.frost.name", "element": "frost", "price": 700, "starts_owned": false},
+    {"id": "fog", "name_key": "permit.fog.name", "element": "fog", "price": 1300, "starts_owned": false},
+    {"id": "thunder", "name_key": "permit.thunder.name", "element": "thunder", "price": 2200, "starts_owned": false}
+  ]
+}
