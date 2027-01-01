@@ -608,6 +608,38 @@ static func _load_tuning(file: String, content: Content, errors: Array[ContentEr
 		reactions.thunder_flood_max_cells = reactions_entry.whole_at_least("thunder_flood_max_cells", 1)
 		reactions.thunder_crater_snow = reactions_entry.whole_at_least("thunder_crater_snow", 0)
 		tuning.reactions = reactions
+	var teams_entry: Entry = root.section("scripted_teams")
+	if teams_entry != null:
+		var scripted: TuningDef.ScriptedTeams = TuningDef.ScriptedTeams.new()
+		scripted.step_s = teams_entry.positive("step_s")
+		scripted.haul_s = teams_entry.positive("haul_s")
+		scripted.talk_hold_s = teams_entry.positive("talk_hold_s")
+		scripted.level_spread_db = teams_entry.non_negative("level_spread_db")
+		scripted.burst_spread_db = teams_entry.non_negative("burst_spread_db")
+		scripted.yelp_s = teams_entry.positive("yelp_s")
+		scripted.bump_min_mps = teams_entry.non_negative("bump_min_mps")
+		scripted.bump_max_mps = teams_entry.positive("bump_max_mps")
+		if teams_entry.ok("bump_min_mps") and teams_entry.ok("bump_max_mps") and scripted.bump_max_mps < scripted.bump_min_mps:
+			teams_entry.add("bump_max_mps", "must not be below bump_min_mps")
+		var seen_teams: Dictionary[String, String] = {}
+		var team_list: Array = teams_entry.items("teams")
+		for index: int in team_list.size():
+			var team_entry: Entry = _entry(file, index, team_list[index], errors)
+			if team_entry == null:
+				continue
+			var team_def: TuningDef.TeamDef = TuningDef.TeamDef.new()
+			team_def.id = _read_id(team_entry, seen_teams)
+			if team_def.id == "":
+				continue
+			team_def.talk_share = team_entry.share("talk_share")
+			team_def.usual_db = team_entry.number("usual_db")
+			team_def.burst_every_s = team_entry.positive("burst_every_s")
+			team_def.burst_db = team_entry.number("burst_db")
+			team_def.burst_s = team_entry.positive("burst_s")
+			team_def.bump_every_s = team_entry.positive("bump_every_s")
+			team_def.yelp_share = team_entry.share("yelp_share")
+			scripted.teams.append(team_def)
+		tuning.scripted_teams = scripted
 	content.tuning = tuning
 
 

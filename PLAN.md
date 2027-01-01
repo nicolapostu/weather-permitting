@@ -3,8 +3,8 @@
 ## Now
 
 - **Phase:** 1
-- **Next task:** P1.4 (built and verified, ready to merge; P1.5 and P1.8 are in review beside it)
-- **Last green check:** `bash tools/check.sh` printed `check: OK` on 1 January 2027 (Windows, Godot 4.8.stable.official.6b1d9928d) with P1.3 merged: lint 54 files, unit 119 tests, scene 5 tests, net_probe OK
+- **Next task:** P1.5 (in review; P1.8 is verified beside it)
+- **Last green check:** `bash tools/check.sh` printed `check: OK` on 1 January 2027 (Windows, Godot 4.8.stable.official.6b1d9928d) with P1.4 merged: lint 59 files, unit 145 tests, scene 5 tests, net_probe OK
 - **Waiting on the developer:** `GODOT_BIN` set in your shell (`D:/PATH_Programs/Godot_v4.8-stable_win64_console.exe`), and the rest of January in docs/YOUR_TASKS.md
 
 ## How to work this plan
@@ -63,8 +63,9 @@ Everything in `src/sim`, test first, no nodes. `/goal` works well here: every re
 - [x] **P1.3 Reactions and strikes.** The table in DESIGN 6 as data plus one function. Lightning floods through connected puddle cells, 200 at most.
   - Done when: one test for each of the 24 cells in the table; two puddles one dry cell apart do not connect; ice does not conduct.
   - Evidence (1 January 2027, Windows, Godot 4.8.stable.official.6b1d9928d): `tests/unit/test_reactions.gd` has one test for each of the 24 cells, from `test_dry_drizzle_wets_then_puddles` to `test_snow_thunder_leaves_a_small_crater`, and `test_table_has_twentyfour_entries_each_reachable` printed `reactions: table rows 24, reachable 24`; `test_two_puddles_one_dry_cell_apart_do_not_connect` printed `reactions: two puddles one dry cell apart: live 2, between live false, far puddle live false`; `test_ice_does_not_conduct` printed `reactions: puddle-ice-puddle: live 1, ice live false, far puddle live false`; `test_flood_stops_at_the_content_limit` printed `reactions: 20x20 puddle of 400 cells, limit 200, live returned 200`; full check: `lint: 54 files checked, 0 failed`, `unit: 119 tests in 9 of 9 files`, `scene: 5 tests in 2 of 2 files`, `net_probe: OK`, `test_harness_script_errors: OK`, `check: OK`; an independent review repeated all three with its own probe (398 checks) and the fog cap with another (53 checks), and passed both times.
-- [ ] **P1.4 Clouds and mood.** `CloudModel`: volume, mood bands, going off, temper (DESIGN 4).
+- [x] **P1.4 Clouds and mood.** `CloudModel`: volume, mood bands, going off, temper (DESIGN 4).
   - Done when: every row of the mood table has a test; three scripted teams hauling Drizzle for 45 s set it off under 5%, 5 to 30% and over 70% of the time (careful, ordinary, chaotic, as defined in ARCHITECTURE 6), over 2,000 seeded hauls.
+  - Evidence (1 January 2027, Windows, Godot 4.8.stable.official.6b1d9928d): `tests/unit/test_cloud_model.gd` has a test for every row of the mood table (`test_mood_normal_talking_does_nothing`, `test_mood_shouting_adds_per_db_per_second`, `test_mood_shouting_fades_from_shout_in_m_to_nothing_at_shout_fade_m`, `test_mood_shouting_is_capped_at_gain_max`, `test_mood_talking_softly_loses_per_second`, `test_mood_quiet_loses_per_second`, `test_mood_patting_loses_per_second`, `test_mood_humming_loses_per_second`, `test_mood_bumping_adds_per_mps_for_impacts_above_free`, `test_mood_lightning_within_range_adds_gain`, `test_mood_town_noise_acts_like_a_shout`), and tests for temper, bands and going off; `test_three_teams_hauling_drizzle_set_it_off_at_the_designed_rates` printed `P1.4 mood balance, 2000 seeded hauls of 45 s, M Drizzle (spike gave 0%, 12%, 90%): careful 0.00%, ordinary 9.35%, chaotic 88.95%`; full check: `lint: 59 files checked, 0 failed`, `unit: 145 tests in 12 of 12 files`, `scene: 5 tests in 2 of 2 files`, `net_probe: OK`, `test_harness_script_errors: OK`, `check: OK`; an independent review repeated both clauses with its own probe and passed.
 - [ ] **P1.5 Hearing.** `LoudnessTracker` (ARCHITECTURE 6), fed levels every 50 ms.
   - Done when, with made-up level traces: a shout 14 dB over someone's normal voice is caught within 150 ms; a quiet speaker and a loud speaker each trip at their own level; a constant fan never trips; 20 s of silence does not make the next word a shout.
 - [ ] **P1.6 Tickets.** `TicketBook`: templates and addresses to tickets, keep conditions, scoring from ground and events (DESIGN 7).

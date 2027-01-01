@@ -76,5 +76,20 @@
     "fog_patch_density": 50,
     "thunder_flood_max_cells": 200,
     "thunder_crater_snow": 30
+  },
+  "scripted_teams": {
+    "step_s": 0.1,
+    "haul_s": 45,
+    "talk_hold_s": 2,
+    "level_spread_db": 5,
+    "burst_spread_db": 3,
+    "yelp_s": 0.8,
+    "bump_min_mps": 1,
+    "bump_max_mps": 4.5,
+    "teams": [
+      {"id": "careful", "talk_share": 0.25, "usual_db": -3, "burst_every_s": 200, "burst_db": 12, "burst_s": 0.8, "bump_every_s": 33, "yelp_share": 0.1},
+      {"id": "ordinary", "talk_share": 0.45, "usual_db": 0, "burst_every_s": 50, "burst_db": 15, "burst_s": 1.2, "bump_every_s": 18, "yelp_share": 0.4},
+      {"id": "chaotic", "talk_share": 0.7, "usual_db": 2, "burst_every_s": 20, "burst_db": 18, "burst_s": 1.6, "bump_every_s": 11, "yelp_share": 0.7}
+    ]
   }
 }

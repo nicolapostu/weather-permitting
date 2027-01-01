@@ -141,6 +141,44 @@ class Pay:
 	var rainbow_tip_multiplier: float = 0.0
 
 
+class TeamDef:
+	extends RefCounted
+	## One row of the scripted team table (ARCHITECTURE 6): one team's share of
+	## talking, usual level, sudden bursts, bumps and yelps.
+
+	var id: String = ""
+	var talk_share: float = 0.0
+	var usual_db: float = 0.0
+	var burst_every_s: float = 0.0
+	var burst_db: float = 0.0
+	var burst_s: float = 0.0
+	var bump_every_s: float = 0.0
+	var yelp_share: float = 0.0
+
+
+class ScriptedTeams:
+	extends RefCounted
+	## The scripted teams of ARCHITECTURE 6 and the spreads around them: levels
+	## vary around the usual level and in a burst, and bumps fall in a range.
+
+	var step_s: float = 0.0
+	var haul_s: float = 0.0
+	var talk_hold_s: float = 0.0
+	var level_spread_db: float = 0.0
+	var burst_spread_db: float = 0.0
+	var yelp_s: float = 0.0
+	var bump_min_mps: float = 0.0
+	var bump_max_mps: float = 0.0
+	var teams: Array[TeamDef] = []
+
+
+	func team(id: String) -> TeamDef:
+		for team_def: TeamDef in teams:
+			if team_def.id == id:
+				return team_def
+		return null
+
+
 var cloud_sizes: Array[CloudSize] = []
 var player: Player = null
 var rope: Rope = null
@@ -150,6 +188,7 @@ var hearing: Hearing = null
 var ground: Ground = null
 var reactions: ReactionTuning = null
 var pay: Pay = null
+var scripted_teams: ScriptedTeams = null
 
 
 func cloud_size(id: String) -> CloudSize:
