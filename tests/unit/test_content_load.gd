@@ -341,6 +341,11 @@ func test_tuning_hearing() -> void:
 	var hearing: TuningDef.Hearing = _content.tuning.hearing
 	assert_almost_eq(hearing.interval_s, 0.05, 0.0001)
 	assert_almost_eq(hearing.voiced_above_floor_db, 8.0, 0.0001)
+	assert_almost_eq(hearing.noise_floor_start_db, -60.0, 0.0001)
+	assert_almost_eq(hearing.noise_floor_steady_s, 1.0, 0.0001)
+	assert_almost_eq(hearing.noise_floor_steady_range_db, 3.0, 0.0001)
+	assert_almost_eq(hearing.noise_floor_memory_s, 120.0, 0.0001)
+	assert_almost_eq(hearing.noise_floor_dropout_s, 0.5, 0.0001)
 	assert_almost_eq(hearing.baseline_window_s, 20.0, 0.0001)
 	assert_almost_eq(hearing.baseline_start_db, -26.0, 0.0001)
 	assert_almost_eq(hearing.shout_db, 9.0, 0.0001)

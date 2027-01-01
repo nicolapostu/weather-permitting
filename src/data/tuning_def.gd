@@ -72,6 +72,11 @@ class Hearing:
 
 	var interval_s: float = 0.0
 	var voiced_above_floor_db: float = 0.0
+	var noise_floor_start_db: float = 0.0
+	var noise_floor_steady_s: float = 0.0
+	var noise_floor_steady_range_db: float = 0.0
+	var noise_floor_memory_s: float = 0.0
+	var noise_floor_dropout_s: float = 0.0
 	var baseline_window_s: float = 0.0
 	var baseline_start_db: float = 0.0
 	var shout_db: float = 0.0

@@ -24,6 +24,11 @@
   "hearing": {
     "interval_s": 0.05,
     "voiced_above_floor_db": 8,
+    "noise_floor_start_db": -60,
+    "noise_floor_steady_s": 1.0,
+    "noise_floor_steady_range_db": 3.0,
+    "noise_floor_memory_s": 120.0,
+    "noise_floor_dropout_s": 0.5,
     "baseline_window_s": 20,
     "baseline_start_db": -26,
     "shout_db": 9,
