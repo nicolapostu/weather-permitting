@@ -1,0 +1,74 @@
+class_name InputActions
+extends RefCounted
+## Every input action the player uses, registered in one place for keyboard and
+## controller. Movement and camera code reads actions, never device keys.
+## Mouse motion orbits the camera as an InputEventMouseMotion, which is not an
+## action InputMap can hold.
+
+const MOVE_FORWARD: StringName = &"move_forward"
+const MOVE_BACK: StringName = &"move_back"
+const MOVE_LEFT: StringName = &"move_left"
+const MOVE_RIGHT: StringName = &"move_right"
+const RUN: StringName = &"run"
+const CAMERA_LEFT: StringName = &"camera_left"
+const CAMERA_RIGHT: StringName = &"camera_right"
+const CAMERA_UP: StringName = &"camera_up"
+const CAMERA_DOWN: StringName = &"camera_down"
+
+## Every action this class registers, for clearing input and for tests.
+const ALL: Array[StringName] = [
+	MOVE_FORWARD, MOVE_BACK, MOVE_LEFT, MOVE_RIGHT, RUN,
+	CAMERA_LEFT, CAMERA_RIGHT, CAMERA_UP, CAMERA_DOWN,
+]
+
+const DEADZONE: float = 0.2
+
+
+## Adds the actions to InputMap once. An action already in InputMap is left
+## alone, so a remapped project map wins.
+static func register() -> void:
+	var forward: Array[InputEvent] = [_key(KEY_W), _key(KEY_UP), _axis(JOY_AXIS_LEFT_Y, -1.0)]
+	var back: Array[InputEvent] = [_key(KEY_S), _key(KEY_DOWN), _axis(JOY_AXIS_LEFT_Y, 1.0)]
+	var left: Array[InputEvent] = [_key(KEY_A), _key(KEY_LEFT), _axis(JOY_AXIS_LEFT_X, -1.0)]
+	var right: Array[InputEvent] = [_key(KEY_D), _key(KEY_RIGHT), _axis(JOY_AXIS_LEFT_X, 1.0)]
+	var run: Array[InputEvent] = [_key(KEY_SHIFT), _button(JOY_BUTTON_RIGHT_SHOULDER)]
+	var camera_left: Array[InputEvent] = [_axis(JOY_AXIS_RIGHT_X, -1.0)]
+	var camera_right: Array[InputEvent] = [_axis(JOY_AXIS_RIGHT_X, 1.0)]
+	var camera_up: Array[InputEvent] = [_axis(JOY_AXIS_RIGHT_Y, -1.0)]
+	var camera_down: Array[InputEvent] = [_axis(JOY_AXIS_RIGHT_Y, 1.0)]
+	_add(MOVE_FORWARD, forward)
+	_add(MOVE_BACK, back)
+	_add(MOVE_LEFT, left)
+	_add(MOVE_RIGHT, right)
+	_add(RUN, run)
+	_add(CAMERA_LEFT, camera_left)
+	_add(CAMERA_RIGHT, camera_right)
+	_add(CAMERA_UP, camera_up)
+	_add(CAMERA_DOWN, camera_down)
+
+
+static func _add(action: StringName, events: Array[InputEvent]) -> void:
+	if InputMap.has_action(action):
+		return
+	InputMap.add_action(action, DEADZONE)
+	for event: InputEvent in events:
+		InputMap.action_add_event(action, event)
+
+
+static func _key(physical_keycode: Key) -> InputEventKey:
+	var event: InputEventKey = InputEventKey.new()
+	event.physical_keycode = physical_keycode
+	return event
+
+
+static func _axis(axis: JoyAxis, value: float) -> InputEventJoypadMotion:
+	var event: InputEventJoypadMotion = InputEventJoypadMotion.new()
+	event.axis = axis
+	event.axis_value = value
+	return event
+
+
+static func _button(button: JoyButton) -> InputEventJoypadButton:
+	var event: InputEventJoypadButton = InputEventJoypadButton.new()
+	event.button_index = button
+	return event

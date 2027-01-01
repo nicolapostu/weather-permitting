@@ -4,8 +4,8 @@
 
 - **Phase:** 2
 - **Next task:** P2.1
-- **Built ahead of order:** P2.3 and P2.4 are built and reviewed and merge before P2.1 and P2.2, which wait for the developer's answer on screenshots
-- **Last green check:** `bash tools/check.sh` printed `check: OK` on 1 January 2027 (Windows, Godot 4.8.stable.official.6b1d9928d) with P1.10 merged in 53 s: lint 73 files, unit 306 tests, scene 5 tests, net_probe OK, balance OK
+- **Built ahead of order:** P2.3 is merged and P2.4 follows it; P2.1 and P2.2 are being built and cannot be ticked until the developer answers on screenshots
+- **Last green check:** `bash tools/check.sh` printed `check: OK` on 1 January 2027 (Windows, Godot 4.8.stable.official.6b1d9928d) with P2.3 merged in 85 s while the P2.1 and P2.2 builds ran Godot beside it (53 s idle before P2.3): lint 78 files, unit 306 tests, scene 14 tests, net_probe OK, balance OK
 - **Waiting on the developer:** `GODOT_BIN` set in your shell (`D:/PATH_Programs/Godot_v4.8-stable_win64_console.exe`), and the rest of January in docs/YOUR_TASKS.md
 
 ## How to work this plan
@@ -94,8 +94,9 @@ Grey boxes only. Spend nothing on looks. The question is whether hauling a nervo
   - Done when: terrain height matches the collider within 2 cm at 50 points; `down` follows the real slope; runoff from the Allotments reaches the Laundry; you have looked at shots from three cameras.
 - [ ] **P2.2 Ground you can read.** The spike's shader, fed by the live grid at 5 Hz.
   - Done when: a test scene shows dry, damp, puddle, ice, snow and live puddle side by side, and you can name each one in a greyscale copy of the shot.
-- [ ] **P2.3 Player.** Third-person body, camera that keeps a held cloud in frame, keyboard and mouse, controller. Accepts an outside pull.
+- [x] **P2.3 Player.** Third-person body, camera that keeps a held cloud in frame, keyboard and mouse, controller. Accepts an outside pull.
   - Done when, headless with synthetic input: 4 m/s on the flat within 5%; stops within 0.3 m on dry ground and no sooner than 3 m on ice; 900 N of pull lifts the player and 600 N does not.
+  - Evidence (1 January 2027, Windows, Godot 4.8.stable.official.6b1d9928d): `tests/scene/test_player_body.gd` (9 tests, headless, synthetic key, joypad and mouse events) printed `player: walk on the flat 4.00 m/s (want 4.0, 5%)`, `player: stop on dry ground 0.23 m (limit 0.3)`, `player: stop on ice 3.97 m (at least 3.0), on ice every one of 120 slide ticks`, `player: 900 N upward pull, peak 6.15 m above the floor` and `player: 600 N upward pull, peak 0.00 m above the floor`; the same file printed `player: keyboard walk 4.00 run 6.00 m/s, joypad walk 4.00 run 6.00 m/s` and `player: camera orbit mouse 0.566 rad, right stick -0.417 rad`, kept both the cloud and the body inside the frame in four poses (cloud at (640, 542), (640, 441), (794, 379) and (640, 234) of 1280 by 1280) and printed `player: walking with a trailing cloud, in frame 45 of 45 ticks`; guards printed `player: holding size S run 6.00, M 4.00, L 4.00, cleared 6.00, L of two cleared 6.00 m/s (walk 4.0, run 6.0)`, `player: non-finite pull ignored, speed 4.00 m/s, position and velocity finite true` and `player: mass 0 keeps the body put: moved 0.000 m, finite true, player error lines 1`; full check on `main`: `lint: 78 files checked, 0 failed`, `unit: 306 tests in 19 of 19 files`, `scene: 14 tests in 3 of 3 files`, `net_probe: OK`, `test_harness_script_errors: OK`, balance table and both hashes unchanged, `check: OK` in 84.5 s while the P2.1 and P2.2 builds ran Godot beside it (row 78 of `docs/DECISIONS.md`); an independent review passed all three clauses with its own probe (each non-finite component alone, an unknown size id, a negative and a NaN mass) after a fix round for four findings (running with M or L in hand, a non-finite pull, a zero mass, ice asserted on every slide tick).
 - [ ] **P2.4 Cloud and rope.** `CloudBody` and `Rope` with the constants in ARCHITECTURE 5. Take, hand over, moor, drop, second rope.
   - Done when: a scene test reproduces the spike's table within 15%; a dropped cloud rises to the ceiling and drifts with the wind; a moored cloud stays within rope length in a Breeze.
 - [ ] **P2.5 Umbrella.** Open and closed uses from DESIGN 5.

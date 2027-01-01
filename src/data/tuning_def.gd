@@ -23,11 +23,15 @@ class CloudSize:
 
 class Player:
 	extends RefCounted
-	## DESIGN 5: walk, run and body mass.
+	## DESIGN 5: walk, run and body mass. Grip is how fast horizontal velocity
+	## moves toward the wanted velocity, in m/s^2: dry ground, ice and in the air.
 
 	var walk_mps: float = 0.0
 	var run_mps: float = 0.0
 	var mass_kg: float = 0.0
+	var grip_dry_mps2: float = 0.0
+	var grip_ice_mps2: float = 0.0
+	var grip_air_mps2: float = 0.0
 
 
 class Rope:

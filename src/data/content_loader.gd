@@ -510,6 +510,9 @@ static func _load_tuning(file: String, content: Content, errors: Array[ContentEr
 		player.walk_mps = player_entry.positive("walk_mps")
 		player.run_mps = player_entry.positive("run_mps")
 		player.mass_kg = player_entry.positive("mass_kg")
+		player.grip_dry_mps2 = player_entry.positive("grip_dry_mps2")
+		player.grip_ice_mps2 = player_entry.positive("grip_ice_mps2")
+		player.grip_air_mps2 = player_entry.positive("grip_air_mps2")
 		tuning.player = player
 	var rope_entry: Entry = root.section("rope")
 	if rope_entry != null:
