@@ -3,8 +3,8 @@
 ## Now
 
 - **Phase:** 2
-- **Next task:** P2.5
-- **Built ahead of order:** P2.3 and P2.4 are merged and ticked; P2.1 and P2.2 are merged unticked because their shot clauses need the developer; P2.5 is in independent review; P2.9 is being built
+- **Next task:** P2.5, then P2.6, P2.7a, P2.7b, P2.8, P2.9 (P2.1 and P2.2 wait for the developer's screenshots)
+- **Built ahead of order:** P2.3 and P2.4 are merged and ticked; P2.1 and P2.2 are merged unticked because their shot clauses need the developer; P2.5 is in independent review; P2.6 and P2.7a are being built; P2.9 is built and merges after P2.8
 - **Last green check:** `bash tools/check.sh` printed `check: OK` on 1 January 2027 (Windows, Godot 4.8.stable.official.6b1d9928d) with P2.2 merged in 61 s while the P2.5 review and the P2.9 build ran Godot beside it: lint 93 files, unit 309 tests, scene 47 tests, net_probe OK, balance OK
 - **Waiting on the developer:** `GODOT_BIN` set in your shell (`D:/PATH_Programs/Godot_v4.8-stable_win64_console.exe`), the rest of January in docs/YOUR_TASKS.md, and when the screenshot windows for P2.1 and P2.2 may open
 
@@ -106,8 +106,11 @@ Grey boxes only. Spend nothing on looks. The question is whether hauling a nervo
   - Done when: open, falling is 2.5 m/s or slower; rain on an open umbrella does not wet the player; a closed umbrella hooks a rope 5 m away and not 6 m.
 - [ ] **P2.6 Weather that falls.** Drizzle, Breeze and Thunder act on the ground, people and other clouds. Simple pooled particles.
   - Done when: one M Drizzle cloud is enough to finish the Allotments ticket; lightning picks the tallest thing within range; a strike on a puddle sits down everyone standing in it.
-- [ ] **P2.7 It can hear you.** Microphone to `LoudnessTracker` to mood. Patting and humming. Ring on the HUD for the held cloud. Settings: device, live meter with the shouting line, sensitivity, *Clouds listen to voices*.
-  - Done when: a debug key can fake any loudness, and a scene test shows a shout upsetting a cloud at 5 m and not at 20 m; with no microphone the game says so once and carries on; the only thing that leaves the microphone code is a level, proved by its interface.
+- [ ] **P2.7 It can hear you.** Microphone to `LoudnessTracker` to mood. Patting and humming. Ring on the HUD for the held cloud. Settings: device, live meter with the shouting line, sensitivity, *Clouds listen to voices*. Split on 1 January 2027 into two halves, because the second needs the umbrella (P2.5) and the weather (P2.6), which were still being merged when the first was started.
+  - [ ] **P2.7a First half: it can hear you.** Microphone to `LoudnessTracker` to mood, the debug key, the notice when there is no microphone.
+    - Done when: a debug key can fake any loudness, and a scene test shows a shout upsetting a cloud at 5 m and not at 20 m; with no microphone the game says so once and carries on; the only thing that leaves the microphone code is a level, proved by its interface.
+  - [ ] **P2.7b Second half: hands and settings.** Patting and humming, the ring on the HUD for the held cloud, and the settings (device, live meter with the shouting line, sensitivity, *Clouds listen to voices*) saved under `user://`.
+    - Done when (written by the agent on 1 January 2027, for the developer to amend): a scene test shows a pat and a hum each lowering a held cloud's mood at the DESIGN 4 rates, and only within reach; the ring follows the held cloud's mood band and is hidden when nothing is held; every setting survives a restart.
 - [ ] **P2.8 One whole shift, alone.** Board, ticket, instant brew, haul, deliver, bell, results, again. A stray storm on the second shift.
   - Done when: a scripted bot finishes a shift headless; the exported build can be played start to finish with only a controller.
 - [ ] **P2.9 Tuning panel.** F1: a slider for every (tune) value, saved to `content/tuning.json`. F2: frame time, ground step, awake bodies, draw calls.
