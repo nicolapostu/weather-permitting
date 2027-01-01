@@ -5,7 +5,7 @@
 - **Phase:** 2
 - **Next task:** P2.1
 - **Built ahead of order:** P2.3 is merged and P2.4 follows it; P2.1 and P2.2 are being built and cannot be ticked until the developer answers on screenshots
-- **Last green check:** `bash tools/check.sh` printed `check: OK` on 1 January 2027 (Windows, Godot 4.8.stable.official.6b1d9928d) with P2.3 merged in 85 s while the P2.1 and P2.2 builds ran Godot beside it (53 s idle before P2.3): lint 78 files, unit 306 tests, scene 14 tests, net_probe OK, balance OK
+- **Last green check:** `bash tools/check.sh` printed `check: OK` on 1 January 2027 (Windows, Godot 4.8.stable.official.6b1d9928d) with P2.3 merged and the tests at a fixed frame rate in 52 s while the P2.2 build ran Godot beside it: lint 78 files, unit 306 tests, scene 14 tests, net_probe OK, balance OK
 - **Waiting on the developer:** `GODOT_BIN` set in your shell (`D:/PATH_Programs/Godot_v4.8-stable_win64_console.exe`), and the rest of January in docs/YOUR_TASKS.md
 
 ## How to work this plan

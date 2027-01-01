@@ -150,13 +150,17 @@ fi
 
 # 5. Tests. GUT exits 0 when a file fails to parse or nothing runs, so its exit
 #    code alone proves nothing. Count what ran and compare it with the files.
+#    --fixed-fps 60 stops the engine sleeping between physics ticks. A scene
+#    test that waits on 450 ticks costs 7.5 s of wall time without it (the
+#    player file took 32 s, 2 s with the flag and the same lines); every tick
+#    is still 1/60 s.
 run_gut() {
   local dir="$1" xml="reports/$2.xml" log="reports/$2.log"
   [ -d "$dir" ] || return 0
   local files; files="$(find "$dir" -name 'test_*.gd' | wc -l | tr -d ' ')"
   [ "$files" -gt 0 ] || return 0
   rm -f "$xml"
-  "$GODOT" --headless -s addons/gut/gut_cmdln.gd -gdir="res://$dir" -ginclude_subdirs -gexit \
+  "$GODOT" --headless --fixed-fps 60 -s addons/gut/gut_cmdln.gd -gdir="res://$dir" -ginclude_subdirs -gexit \
     -gjunit_xml_file="res://$xml" > "$log" 2>&1
   local code=$?
   [ -f "$xml" ] || { tail -30 "$log"; fail "$2 (no report written)"; }
