@@ -4,8 +4,8 @@
 
 - **Phase:** 0
 - **Next task:** P0.3
-- **Last green check:** `bash tools/check.sh` printed `check: OK` on 1 January 2027 (Windows, Godot 4.8.stable.official.6b1d9928d)
-- **Waiting on the developer:** P0.2 is built and committed; it needs a GitHub repository and a push before it can be ticked, since CI has not run yet. Also `GODOT_BIN` set in your shell (`D:/PATH_Programs/Godot_v4.8-stable_win64_console.exe`), and the rest of January in docs/YOUR_TASKS.md
+- **Last green check:** `bash tools/check.sh` printed `check: OK` on 1 January 2027 (Windows, Godot 4.8.stable.official.6b1d9928d); CI green on `main` at `bae017c` (run 53175365606)
+- **Waiting on the developer:** P0.3 needs one `--smoke` run with Steam closed and your confirmation that `steam: live Spectr` is your persona name. Also `GODOT_BIN` set in your shell (`D:/PATH_Programs/Godot_v4.8-stable_win64_console.exe`), and the rest of January in docs/YOUR_TASKS.md
 
 ## How to work this plan
 
@@ -40,8 +40,9 @@ The kit already contains a working project skeleton, a test runner, a screenshot
 - [x] **P0.1 Prove the kit here.** Run the checks, render the look target, export a build.
   - Done when: `bash tools/check.sh` ends in `check: OK`; `bash tools/shot.sh res://spikes/look/look_target.tscn reports/look.png` gives a picture you have opened and that matches `docs/look-target.png`; `bash tools/build.sh all` writes both builds, and the one this machine can run exits 0 when run with `--headless -- --smoke`.
   - Evidence (1 January 2027, Windows, Godot 4.8.stable.official.6b1d9928d): `bash tools/check.sh` printed `check: OK` in 18 s (lint 14 files, unit 2 tests, net_probe 3 clients at 160/160 snapshots with ground matching host); `reports/look.png` opened and compared with `docs/look-target.png` (1280x800, mean difference 0.096 of 255, 38 of 1,024,000 pixels over 8); `bash tools/build.sh all` wrote `build/windows` (100M) and `build/linux` (73M); `build/windows/WeatherPermitting.exe --headless -- --smoke` printed `boot: Weather Permitting 0.0.1 on Godot 4.8-stable (official)` and exited 0.
-- [ ] **P0.2 Repository and CI.** First commit, then a GitHub Actions workflow on Ubuntu that installs the Godot version named in `tools/godot-version.txt`, `xvfb` and `mesa-vulkan-drivers`, runs `tools/check.sh`, renders one screenshot and uploads `reports/`.
+- [x] **P0.2 Repository and CI.** First commit, then a GitHub Actions workflow on Ubuntu that installs the Godot version named in `tools/godot-version.txt`, `xvfb` and `mesa-vulkan-drivers`, runs `tools/check.sh`, renders one screenshot and uploads `reports/`.
   - Done when: CI is green on `main`, and red on a throwaway branch with one broken test. Ask before pushing.
+  - Evidence (1 January 2027): workflow `.github/workflows/ci.yml`; green on `main` at `bae017c` (run 53175365606, seven steps, 65 s, https://github.com/nicolapostu/weather-permitting/actions/runs/53175365606); red on `ci/throwaway-broken-test` at `c5af1fd` with one broken test (run 53175618175, step "Check" failed and the screenshot step was skipped, https://github.com/nicolapostu/weather-permitting/actions/runs/53175618175); the same broken test fails locally (`check: FAILED at unit`, `["4.8"] expected to equal ["4.7"]`, exit 1).
 - [ ] **P0.3 Steam plugin and the fake.** Install the GodotSteam 4.24 GDExtension in `addons/godotsteam`, then deny edits there in `.claude/settings.json`, as for GUT. Write `SteamService` with `SteamLive` and `SteamFake` (ARCHITECTURE 9). Choose at boot; `--steam=fake` forces the fake.
   - Done when: with Steam closed, `--smoke` exits 0 and logs `steam: fake`; unit tests cover the fake's identity and inventory; the class name and the calls listed in ARCHITECTURE 9 are confirmed against the installed plugin and corrected there if wrong; the developer confirms that with Steam running and App ID 480 the log shows their persona name.
 - [ ] **P0.4 Logs that tell the truth.** A `Log` helper with levels and a category, a rotating file in `user://logs`, and a counter of script errors that tests can read.
