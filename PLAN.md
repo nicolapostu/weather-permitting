@@ -3,9 +3,9 @@
 ## Now
 
 - **Phase:** 2
-- **Next task:** P2.1
-- **Built ahead of order:** P2.3 and P2.4 are merged; P2.1 and P2.2 are built and cannot be ticked until the developer answers on screenshots; P2.5 is built and in a fix round; P2.9 is being built
-- **Last green check:** `bash tools/check.sh` printed `check: OK` on 1 January 2027 (Windows, Godot 4.8.stable.official.6b1d9928d) with P2.4 merged in 57 s while the P2.5 and P2.9 builds ran Godot beside it: lint 83 files, unit 306 tests, scene 28 tests, net_probe OK, balance OK
+- **Next task:** P2.2
+- **Built ahead of order:** P2.3 and P2.4 are merged and ticked; P2.1 is merged unticked because its shot clause needs the developer; P2.2 is built and merges next, also unticked; P2.5 is built and in review; P2.9 is being built
+- **Last green check:** `bash tools/check.sh` printed `check: OK` on 1 January 2027 (Windows, Godot 4.8.stable.official.6b1d9928d) with P2.1 merged in 62 s while the P2.5 and P2.9 builds ran Godot beside it: lint 87 files, unit 306 tests, scene 42 tests, net_probe OK, balance OK
 - **Waiting on the developer:** `GODOT_BIN` set in your shell (`D:/PATH_Programs/Godot_v4.8-stable_win64_console.exe`), the rest of January in docs/YOUR_TASKS.md, and when the screenshot windows for P2.1 and P2.2 may open
 
 ## How to work this plan
@@ -92,6 +92,7 @@ Grey boxes only. Spend nothing on looks. The question is whether hauling a nervo
 
 - [ ] **P2.1 Greybox hillside.** The 96 by 96 m slope with collision, the street, and five plots in order down the hill: Depot, Allotments, Laundry, Bandstand, Pond. Bollards. World position to cell and back.
   - Done when: terrain height matches the collider within 2 cm at 50 points; `down` follows the real slope; runoff from the Allotments reaches the Laundry; you have looked at shots from three cameras.
+  - Merged on 1 January 2027, not ticked: the last clause (shots from three cameras) waits for the developer's screenshots. The other three pass: `tests/scene/test_town.gd` (14 tests) printed `town: collider vs height_at at 50 points, largest error 0.188 cm at (-34.50, 3.21)`, `town: down checked on 9195 cells whose lowest neighbour is more than 2 cm lower; 9213 of 9216 cells have a lower neighbour; 0 wrong`, `runoff: allotments -> laundry reached damp_wet=40 at 2.20 s; wettest laundry cell 2916 at wet 102` (depot to allotments and laundry to bandstand in the same 2.20 s), `town: 200 of 200 seeded positions inside the slope round-trip through world_to_cell and cell_to_world, largest offset 0.4997 m`, `town: 10 bollards, largest height error 0.0000 cm, per plot: depot=2 allotments=2 laundry=2 bandstand=2 pond=2`, `town: real --camera= user arguments select any case: street, StReEt, CAMERAPLOT; the last of two wins` and `town: --camera=Bogus and --camera=Camera each print one line naming the argument and CameraOverview`; an independent review repeated the three clauses with its own probes (60,196 of 60,200 rays on `GroundBody`, largest error 0.2321 cm, none over 2 cm; 9,195 cells with no `down` disagreement measured on the collider itself; the flooded Allotments reaches the Laundry at 2.20 s on seven seeds, a realistic M Drizzle wets it to `damp_wet` at 11.60 s on five seeds, a 6-cell gap is never crossed in 60 s); full check on `main`: `lint: 87 files checked, 0 failed`, `unit: 306 tests in 19 of 19 files`, `scene: 42 tests in 5 of 5 files`, `net_probe: OK`, `test_harness_script_errors: OK`, balance table and both hashes unchanged, `check: OK` in 62 s.
 - [ ] **P2.2 Ground you can read.** The spike's shader, fed by the live grid at 5 Hz.
   - Done when: a test scene shows dry, damp, puddle, ice, snow and live puddle side by side, and you can name each one in a greyscale copy of the shot.
 - [x] **P2.3 Player.** Third-person body, camera that keeps a held cloud in frame, keyboard and mouse, controller. Accepts an outside pull.

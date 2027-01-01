@@ -141,10 +141,11 @@ class ReactionTuning:
 	var thunder_crater_snow: int = 0
 
 
-class Town:
+class TownTuning:
 	extends RefCounted
 	## The town that remembers (DESIGN 9): how many looks each address has,
-	## from neglected to thriving.
+	## from neglected to thriving. Named TownTuning because the global Town
+	## (src/game/town.gd, P2.1) is the greybox hillside node.
 
 	var looks: int = 0
 
@@ -211,7 +212,7 @@ var mood: Mood = null
 var hearing: Hearing = null
 var ground: Ground = null
 var reactions: ReactionTuning = null
-var town: Town = null
+var town: TownTuning = null
 var pay: Pay = null
 var scripted_teams: ScriptedTeams = null
 

@@ -377,7 +377,7 @@ func test_tuning_ground() -> void:
 
 
 func test_tuning_town() -> void:
-	var town: TuningDef.Town = _content.tuning.town
+	var town: TuningDef.TownTuning = _content.tuning.town
 	assert_eq(town.looks, 4, "DESIGN 9: each address has four looks")
 
 

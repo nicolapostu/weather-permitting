@@ -590,7 +590,7 @@ static func _load_tuning(file: String, content: Content, errors: Array[ContentEr
 		tuning.ground = ground
 	var town_entry: Entry = root.section("town")
 	if town_entry != null:
-		var town: TuningDef.Town = TuningDef.Town.new()
+		var town: TuningDef.TownTuning = TuningDef.TownTuning.new()
 		town.looks = town_entry.whole_at_least("looks", 1)
 		tuning.town = town
 	var pay_entry: Entry = root.section("pay")
