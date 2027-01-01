@@ -3,8 +3,8 @@
 ## Now
 
 - **Phase:** 2
-- **Next task:** P2.5, then P2.6, P2.7a, P2.7b, P2.8, P2.9 (P2.1 and P2.2 wait for the developer's screenshots)
-- **Built ahead of order:** P2.3 and P2.4 are merged and ticked; P2.1 and P2.2 are merged unticked because their shot clauses need the developer; P2.5 is in independent review; P2.6 and P2.7a are being built; P2.9 is built and merges after P2.8
+- **Next task:** P2.5, then P2.6, P2.7a, P2.7b, P2.8a, P2.8b, P2.9 (P2.1 and P2.2 wait for the developer's screenshots)
+- **Built ahead of order:** P2.3 and P2.4 are merged and ticked; P2.1 and P2.2 are merged unticked because their shot clauses need the developer; P2.5 passed its independent review and is in a fix round; P2.6 and P2.7b are being built; P2.7a is built and waits for P2.6; P2.9 is in a fix round and merges after P2.8b
 - **Last green check:** `bash tools/check.sh` printed `check: OK` on 1 January 2027 (Windows, Godot 4.8.stable.official.6b1d9928d) with P2.2 merged in 61 s while the P2.5 review and the P2.9 build ran Godot beside it: lint 93 files, unit 309 tests, scene 47 tests, net_probe OK, balance OK
 - **Waiting on the developer:** `GODOT_BIN` set in your shell (`D:/PATH_Programs/Godot_v4.8-stable_win64_console.exe`), the rest of January in docs/YOUR_TASKS.md, and when the screenshot windows for P2.1 and P2.2 may open
 
@@ -111,8 +111,11 @@ Grey boxes only. Spend nothing on looks. The question is whether hauling a nervo
     - Done when: a debug key can fake any loudness, and a scene test shows a shout upsetting a cloud at 5 m and not at 20 m; with no microphone the game says so once and carries on; the only thing that leaves the microphone code is a level, proved by its interface.
   - [ ] **P2.7b Second half: hands and settings.** Patting and humming, the ring on the HUD for the held cloud, and the settings (device, live meter with the shouting line, sensitivity, *Clouds listen to voices*) saved under `user://`.
     - Done when (written by the agent on 1 January 2027, for the developer to amend): a scene test shows a pat and a hum each lowering a held cloud's mood at the DESIGN 4 rates, and only within reach; the ring follows the held cloud's mood band and is hidden when nothing is held; every setting survives a restart.
-- [ ] **P2.8 One whole shift, alone.** Board, ticket, instant brew, haul, deliver, bell, results, again. A stray storm on the second shift.
-  - Done when: a scripted bot finishes a shift headless; the exported build can be played start to finish with only a controller.
+- [ ] **P2.8 One whole shift, alone.** Board, ticket, instant brew, haul, deliver, bell, results, again. A stray storm on the second shift. Split on 1 January 2027 into two halves, because the loop and its proof are a session on their own, and so are the stray storm and the exported build.
+  - [ ] **P2.8a First half: the loop.** Board, ticket, instant brew, haul, deliver, bell, results, again.
+    - Done when (written by the agent on 1 January 2027, for the developer to amend): a scripted bot plays the first shift from board to results headless through the player's own input actions, and the results screen shows what the shift model computed for that run; a second run from the same seed gives the same numbers.
+  - [ ] **P2.8b Second half: the stray storm and the exported build.** A stray storm on the second shift, and the exported build.
+    - Done when (written by the agent on 1 January 2027, for the developer to amend): on the second shift a stray thundercloud wanders into town and the bot brings it home for its Collection ticket; the exported build plays a whole shift from board to results driven only by controller events.
 - [ ] **P2.9 Tuning panel.** F1: a slider for every (tune) value, saved to `content/tuning.json`. F2: frame time, ground step, awake bodies, draw calls.
   - Done when: a value changed in the panel survives a restart and shows up in `git diff`.
 - [ ] **GATE A (developer): alone.** Haul five storms across town. Do you want a sixth? Is shouting at one funny? If not, change the cloud, the rope or the mood and try again. Nothing after this phase can rescue a dull cloud.
