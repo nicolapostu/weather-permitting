@@ -5,6 +5,19 @@ extends SceneTree
 ## the child's captured output and asserts on it without printing it.
 
 
+## Starts this probe in a child engine process and returns its exit code. This
+## is the one place a test of the simulation touches the engine's process API,
+## which is why the probe lives under tests/fixtures and not under tests/unit.
+## The child's standard error is read with its standard output, so the script
+## error its assert logs on purpose never reaches the test log.
+static func run(output: Array) -> int:
+	return OS.execute(OS.get_executable_path(), PackedStringArray([
+		"--headless",
+		"--path", ProjectSettings.globalize_path("res://"),
+		"-s", "res://tests/fixtures/shift_time_probe.gd",
+	]), output, true)
+
+
 func _initialize() -> void:
 	var result: ContentLoadResult = ContentLoader.load_all()
 	if result.errors.size() != 0:

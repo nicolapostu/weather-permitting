@@ -15,6 +15,9 @@ const SEED_B: int = 11
 const SEED_C: int = 319
 const SEED_D: int = 6631
 const SCRATCH: String = "res://reports/test_shift_model"
+## The child-process probe that proves the assert. It lives under tests/fixtures
+## because it starts an engine process (.claude/rules/sim.md).
+const ShiftTimeProbe = preload("res://tests/fixtures/shift_time_probe.gd")
 const PLOT_W: int = 9
 const PLOT_H: int = 5
 const PLOT_CELLS: int = 45
@@ -1362,11 +1365,7 @@ func test_missing_inputs_counts_addresses_the_caller_never_asked_for() -> void:
 
 func test_an_earlier_time_is_refused_by_an_assert() -> void:
 	var out: Array = []
-	var code: int = OS.execute(OS.get_executable_path(), PackedStringArray([
-		"--headless",
-		"--path", ProjectSettings.globalize_path("res://"),
-		"-s", "res://tests/unit/fixtures/shift_time_probe.gd",
-	]), out, true)
+	var code: int = ShiftTimeProbe.run(out)
 	var text: String = "\n".join(PackedStringArray(out))
 	var marker: String = ""
 	for line: String in text.split("\n"):
