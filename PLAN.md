@@ -1,0 +1,236 @@
+# Build plan
+
+## Now
+
+- **Phase:** 0
+- **Next task:** P0.2
+- **Last green check:** `bash tools/check.sh` printed `check: OK` on 1 January 2027 (Windows, Godot 4.8.stable.official.6b1d9928d)
+- **Waiting on the developer:** `GODOT_BIN` set in your shell (`D:/PATH_Programs/Godot_v4.8-stable_win64_console.exe`), a GitHub repository to push to for P0.2, and the rest of January in docs/YOUR_TASKS.md
+
+## How to work this plan
+
+- One task at a time, in order, with `/next`. Each is sized for one session: build it, prove it, tick it, commit it, update **Now**.
+- **Done when** is the contract. Every line needs evidence you produced: a test name, a number, a picture you opened. Write one line of evidence under the task when you tick it.
+- **GATE** lines belong to the developer. Prepare one with `/gate`, then stop. Never tick a gate. Do not start the next phase while one is open, except where this file says so.
+- Numbers marked (tune) in the docs live in `content/`. Change them there and say why in `docs/DECISIONS.md`.
+- If a task is bigger than it looked, split it here and carry on with the first half.
+- A task may only use what earlier tasks built. If it needs something later, the plan is wrong: say so.
+
+| Phase | Ends when | Target |
+|---|---|---|
+| 0 Toolchain | one command says whether the project is healthy | January 2027 |
+| 1 Rules without a screen | 200 shifts can be played on paper | January |
+| 2 Is one cloud fun? | **Gate A:** you want another go, alone | 31 January |
+| 3 Together | **Gate B:** four friends laugh, over the internet | 28 February |
+| 4 A slice that looks finished | **Gate C:** strangers understand it unaided | 18 April |
+| 5 Reasons to come back | the Steam Playtest opens | 1 June |
+| 6 The rest of the town | **Gate D:** enough of them are still here after 30 days | 9 July |
+| 7 Things to wear | **Gate E:** items work between two real accounts | 22 August |
+| 8 Demo and Next Fest | **Gate F:** the demo is submitted | 20 September |
+| 9 Launch and first season | **Gate G:** you press the button | November |
+
+Dates follow the market report's twelve-month outline and Steam's calendar. They are there to cut scope against (DESIGN 14), not to predict how long building takes.
+
+---
+
+## Phase 0: Toolchain
+
+The kit already contains a working project skeleton, a test runner, a screenshot tool and the spikes. This phase proves them on the developer's machine and adds what needs accounts or a network.
+
+- [x] **P0.1 Prove the kit here.** Run the checks, render the look target, export a build.
+  - Done when: `bash tools/check.sh` ends in `check: OK`; `bash tools/shot.sh res://spikes/look/look_target.tscn reports/look.png` gives a picture you have opened and that matches `docs/look-target.png`; `bash tools/build.sh all` writes both builds, and the one this machine can run exits 0 when run with `--headless -- --smoke`.
+  - Evidence (1 January 2027, Windows, Godot 4.8.stable.official.6b1d9928d): `bash tools/check.sh` printed `check: OK` in 18 s (lint 14 files, unit 2 tests, net_probe 3 clients at 160/160 snapshots with ground matching host); `reports/look.png` opened and compared with `docs/look-target.png` (1280x800, mean difference 0.096 of 255, 38 of 1,024,000 pixels over 8); `bash tools/build.sh all` wrote `build/windows` (100M) and `build/linux` (73M); `build/windows/WeatherPermitting.exe --headless -- --smoke` printed `boot: Weather Permitting 0.0.1 on Godot 4.8-stable (official)` and exited 0.
+- [ ] **P0.2 Repository and CI.** First commit, then a GitHub Actions workflow on Ubuntu that installs the Godot version named in `tools/godot-version.txt`, `xvfb` and `mesa-vulkan-drivers`, runs `tools/check.sh`, renders one screenshot and uploads `reports/`.
+  - Done when: CI is green on `main`, and red on a throwaway branch with one broken test. Ask before pushing.
+- [ ] **P0.3 Steam plugin and the fake.** Install the GodotSteam 4.24 GDExtension in `addons/godotsteam`, then deny edits there in `.claude/settings.json`, as for GUT. Write `SteamService` with `SteamLive` and `SteamFake` (ARCHITECTURE 9). Choose at boot; `--steam=fake` forces the fake.
+  - Done when: with Steam closed, `--smoke` exits 0 and logs `steam: fake`; unit tests cover the fake's identity and inventory; the class name and the calls listed in ARCHITECTURE 9 are confirmed against the installed plugin and corrected there if wrong; the developer confirms that with Steam running and App ID 480 the log shows their persona name.
+- [ ] **P0.4 Logs that tell the truth.** A `Log` helper with levels and a category, a rotating file in `user://logs`, and a counter of script errors that tests can read.
+  - Done when: a scene or network test fails if any script error is logged during it, proved by a test that causes one on purpose.
+
+## Phase 1: Rules without a screen
+
+Everything in `src/sim`, test first, no nodes. `/goal` works well here: every result is a number.
+
+- [ ] **P1.1 Content loader.** Typed definitions in `src/data` from the JSON files in ARCHITECTURE 11, with the values from DESIGN. Errors name file, entry and field.
+  - Done when: all files load; a fixture with each kind of mistake (missing field, unknown id, wrong type, duplicate id) produces a readable error; no gameplay number from DESIGN appears in `src/`.
+- [ ] **P1.2 Ground.** `GroundGrid` as in ARCHITECTURE 4. Use the spike for the algorithm, not the code.
+  - Done when: water is conserved apart from what is added and evaporated; a large storm's runoff is 12 to 25 m below it after 20 s; two runs of 2,000 steps from one seed have equal hashes; applying the deltas to an old copy gives the new state; the cost of a step is printed in the test log.
+- [ ] **P1.3 Reactions and strikes.** The table in DESIGN 6 as data plus one function. Lightning floods through connected puddle cells, 200 at most.
+  - Done when: one test for each of the 24 cells in the table; two puddles one dry cell apart do not connect; ice does not conduct.
+- [ ] **P1.4 Clouds and mood.** `CloudModel`: volume, mood bands, going off, temper (DESIGN 4).
+  - Done when: every row of the mood table has a test; three scripted teams hauling Drizzle for 45 s set it off under 5%, 5 to 30% and over 70% of the time (careful, ordinary, chaotic, as defined in ARCHITECTURE 6), over 2,000 seeded hauls.
+- [ ] **P1.5 Hearing.** `LoudnessTracker` (ARCHITECTURE 6), fed levels every 50 ms.
+  - Done when, with made-up level traces: a shout 14 dB over someone's normal voice is caught within 150 ms; a quiet speaker and a loud speaker each trip at their own level; a constant fan never trips; 20 s of silence does not make the next word a shout.
+- [ ] **P1.6 Tickets.** `TicketBook`: templates and addresses to tickets, keep conditions, scoring from ground and events (DESIGN 7).
+  - Done when: 10,000 generated tickets contain none that needs an unlicensed element (Collection excepted), none that contradicts another at the same address, and none beyond what the team's largest cloud can do; each template has a test that passes it and one that fails it.
+- [ ] **P1.7 The shift.** `ShiftModel`: phases, clock, bell, new tickets at 3:00 and 6:00, pay, tips, fines, results, and a log of what went wrong for the *Mizzling Echo*.
+  - Done when: pay matches a worked example for each player count; ending early pays only finished tickets; the same seed and inputs always give the same results.
+- [ ] **P1.8 Company and saves.** `Company` plus the save rules in ARCHITECTURE 10.
+  - Done when: a save cut off half way through writing still leaves a loadable company; a corrupt newest file falls back to the previous one and says so; a version 0 sample migrates to version 1.
+- [ ] **P1.9 Progression budget.** A simulated company buys everything in price order, using real content files.
+  - Done when: a test holds the results of DESIGN 11: 39 to 51 shifts at ordinary quality for one to four players, 30 to 70 across weak to excellent teams, never more than 7 shifts between purchases.
+- [ ] **P1.10 Whole shifts on paper.** A headless runner plays 200 seeded shifts with scripted teams and writes `reports/balance.csv`: income, tickets done, clouds gone off, by player count.
+  - Done when: it runs as part of the full check in under a minute, the same seeds give the same file, and the first results are written into `docs/DECISIONS.md` as the baseline that later changes are compared with.
+
+## Phase 2: Is one cloud fun?
+
+Grey boxes only. Spend nothing on looks. The question is whether hauling a nervous storm is funny.
+
+- [ ] **P2.1 Greybox hillside.** The 96 by 96 m slope with collision, the street, and five plots in order down the hill: Depot, Allotments, Laundry, Bandstand, Pond. Bollards. World position to cell and back.
+  - Done when: terrain height matches the collider within 2 cm at 50 points; `down` follows the real slope; runoff from the Allotments reaches the Laundry; you have looked at shots from three cameras.
+- [ ] **P2.2 Ground you can read.** The spike's shader, fed by the live grid at 5 Hz.
+  - Done when: a test scene shows dry, damp, puddle, ice, snow and live puddle side by side, and you can name each one in a greyscale copy of the shot.
+- [ ] **P2.3 Player.** Third-person body, camera that keeps a held cloud in frame, keyboard and mouse, controller. Accepts an outside pull.
+  - Done when, headless with synthetic input: 4 m/s on the flat within 5%; stops within 0.3 m on dry ground and no sooner than 3 m on ice; 900 N of pull lifts the player and 600 N does not.
+- [ ] **P2.4 Cloud and rope.** `CloudBody` and `Rope` with the constants in ARCHITECTURE 5. Take, hand over, moor, drop, second rope.
+  - Done when: a scene test reproduces the spike's table within 15%; a dropped cloud rises to the ceiling and drifts with the wind; a moored cloud stays within rope length in a Breeze.
+- [ ] **P2.5 Umbrella.** Open and closed uses from DESIGN 5.
+  - Done when: open, falling is 2.5 m/s or slower; rain on an open umbrella does not wet the player; a closed umbrella hooks a rope 5 m away and not 6 m.
+- [ ] **P2.6 Weather that falls.** Drizzle, Breeze and Thunder act on the ground, people and other clouds. Simple pooled particles.
+  - Done when: one M Drizzle cloud is enough to finish the Allotments ticket; lightning picks the tallest thing within range; a strike on a puddle sits down everyone standing in it.
+- [ ] **P2.7 It can hear you.** Microphone to `LoudnessTracker` to mood. Patting and humming. Ring on the HUD for the held cloud. Settings: device, live meter with the shouting line, sensitivity, *Clouds listen to voices*.
+  - Done when: a debug key can fake any loudness, and a scene test shows a shout upsetting a cloud at 5 m and not at 20 m; with no microphone the game says so once and carries on; the only thing that leaves the microphone code is a level, proved by its interface.
+- [ ] **P2.8 One whole shift, alone.** Board, ticket, instant brew, haul, deliver, bell, results, again. A stray storm on the second shift.
+  - Done when: a scripted bot finishes a shift headless; the exported build can be played start to finish with only a controller.
+- [ ] **P2.9 Tuning panel.** F1: a slider for every (tune) value, saved to `content/tuning.json`. F2: frame time, ground step, awake bodies, draw calls.
+  - Done when: a value changed in the panel survives a restart and shows up in `git diff`.
+- [ ] **GATE A (developer): alone.** Haul five storms across town. Do you want a sixth? Is shouting at one funny? If not, change the cloud, the rope or the mood and try again. Nothing after this phase can rescue a dull cloud.
+
+## Phase 3: Together
+
+- [ ] **P3.1 Transports.** The factory, the ENet transport, and `LaggyTransport`, which adds seeded delay, jitter and loss to any other.
+  - Done when: the net harness from `tools/net_probe.sh` runs through `LaggyTransport` at 100 ms each way and 2% loss and still agrees.
+- [ ] **P3.2 Joining, leaving, dropping out.** `Session`: version and content check, roster, ready, full state on join (ARCHITECTURE 7).
+  - Done when, with four processes: one leaves mid-shift and the rope they held drops; one rejoins and its ground matches within 3 s; a mismatched version is refused with a reason; the host quits and every guest gets a results screen.
+- [ ] **P3.3 Bodies.** Owner sends, everyone else interpolates.
+  - Done when, under lag: other players are drawn within 0.35 m of the path they really walked, and never jump more than 1 m unless teleported.
+- [ ] **P3.4 Clouds and ropes.** Host simulates, sends snapshots and rope pulls; guests feel the pull on their own body.
+  - Done when, under lag: S and M never lift a grounded guest; guests see clouds within 0.3 m of the host's path; two guests can carry an L across town.
+- [ ] **P3.5 Ground.** Deltas, plus the whole grid on joining.
+  - Done when: all four machines have equal ground hashes at the end of a full shift; average traffic is under 30 KB/s per guest.
+- [ ] **P3.6 The shift, shared.** Tickets, clock, pay, results. Everyone banks full pay in their own company.
+  - Done when: four companies hold the right money after a shift, including one player who left early.
+- [ ] **P3.7 Bots that play.** Scripted guests press real inputs: take a rope, haul, deliver. This becomes the main regression test.
+  - Done when: a full shift with one host and three bots passes under lag inside `tools/check.sh`, using a two-minute shift.
+- [ ] **P3.8 Steam lobbies.** Create, invite, join from the friends list, leave. Steam relays only.
+  - Done when: it all runs against `SteamFake` in tests, and the developer confirms that a friend on another network can join from an invite using App ID 480.
+- [ ] **P3.9 Voice chat.** ARCHITECTURE 8: capture, send, play from the speaker's head. Open mic or push to talk, volume and mute for each player.
+  - Done when: a fake codec test carries speech-shaped noise end to end under lag without growing delay; voice chat and *Clouds listen* work in all four on and off combinations; the developer confirms real voices.
+- [ ] **P3.10 Soak.** Four processes, ten short shifts in a row.
+  - Done when: memory after shift ten is within 50 MB of shift two, and the logs hold no errors. Keep it as `tools/soak.sh`, run before every gate.
+- [ ] **GATE B (developer): together.** Four people, three evenings, over the internet, at least one evening on Discord instead of in-game voice. Did somebody laugh at something the game did? Did anyone ask to play again? Write down every moment that confused them.
+
+## Phase 4: A slice that looks finished
+
+Five addresses, four elements (Drizzle, Breeze, Sun, stray Thunder), six tickets. This is what goes in the trailer.
+
+- [ ] **P4.1 Mesh kit.** Turn the builders in `spikes/look/look_target.gd` into `tools/bake_meshes.gd`, which writes meshes to `assets/baked/`. One palette texture, six materials at most for the town.
+  - Done when: a second bake leaves `git status` clean; the look-target scene rebuilt from baked parts matches `docs/look-target.png`; the town draws in 500 calls or fewer.
+- [ ] **P4.2 People.** Raincoat figures animated in code: walk, run, slip, sit, dangle, hold, pat. Hands find the rope and the umbrella. Places for a hat and a canopy.
+  - Done when: a contact sheet shows every pose from two angles; it reads at 15 m; an animation never moves the physics body.
+- [ ] **P4.3 Sun and rainbows.** The slice's fourth element, and the Dry, Rainbow and Live delivery tickets that need it.
+  - Done when: Sun dries the Laundry and melts ice; Drizzle beside Sun makes a rainbow that doubles tips under it; all six slice tickets can be finished by a bot.
+- [ ] **P4.4 Clouds with a temper.** Colour, face and shake follow mood; each element is recognisable at a distance.
+  - Done when: a contact sheet of four elements by four moods can be told apart in greyscale.
+- [ ] **P4.5 Five addresses.** Depot, Allotments, Laundry, Bandstand, Pond, dressed, each with a customer who waits, cheers or complains. Town noises from DESIGN 4 at marked places.
+  - Done when: each address has a shot you have compared with DESIGN 8, and a stranger could tell from the picture what weather it wants.
+- [ ] **P4.6 Sound.** Buses, a small pool of voices, cloud hum and grumble, rain on different surfaces, the bell, customer mumbles. Synthesised or CC0 placeholders, each with its line in `assets/CREDITS.md`.
+  - Done when: every mood band and ticket result can be told apart with the screen off, by file list and by the developer's ear at the gate.
+- [ ] **P4.7 Screens.** Tickets, clock, results with the *Mizzling Echo*, main menu, pause, invite. View data in, intents out.
+  - Done when: a headless test walks every screen using only controller actions; no text is under 18 px at 1280 by 800; a front page is generated from a real shift.
+- [ ] **P4.8 A first shift that teaches.** Soak, Wind, Keep dry, then a stray storm. Prompts appear only when a player is stuck for 20 s.
+  - Done when: a bot that does nothing sees each prompt once; no screen has more than 14 words of instruction.
+- [ ] **P4.9 Settings and access.** Everything in DESIGN 13.
+  - Done when: every action can be remapped on both devices and is saved; text at 150% breaks no screen (shots to prove it); each held action has a toggle.
+- [ ] **P4.10 Performance gate.** `tools/perf.sh` runs the worst case in ARCHITECTURE 12 and prints median and 99th percentile frame times, draw calls, triangles, bodies and memory.
+  - Done when: it fails the build when a budget is broken, and the developer has recorded Deck numbers in `docs/DECISIONS.md`.
+- [ ] **P4.11 Capture mode.** Hide the HUD, free camera, slow motion, fixed seeds, 4K stills.
+  - Done when: ten store-ready stills come from one command. Point out the best five.
+- [ ] **GATE C (developer): strangers.** 20 to 50 people who do not know you, no help from you. Most should finish the first shift unaided and be able to say what went wrong. The store page goes up after this, with real screenshots.
+
+## Phase 5: Reasons to come back
+
+- [ ] **P5.1 The depot.** The place you stand between shifts: board, Still, rope rack, wardrobe door (locked), Clement's yard, the gate. Friends walk around in it.
+  - Done when: it is the lobby, and starting a shift from it takes under 5 s.
+- [ ] **P5.2 Upgrades.** Six tracks, three levels, each with its effect and its new look (DESIGN 9).
+  - Done when: each of the 18 levels has a test for its effect and a shot of its look.
+- [ ] **P5.3 Frost and Fog.** The last two elements, with all their reactions.
+  - Done when: every row and column of the table in DESIGN 6 can be seen in the town, one shot each.
+- [ ] **P5.4 The Still and the first blends.** Take a cutting of Clement, add one or two elements, wait, catch the cloud. Sun Shower, Squall, Downpour and Mizzle.
+  - Done when: a wrong brew is funny and never a dead end; each blend's quirk has a test.
+- [ ] **P5.5 Inspections and Inspector Vane.** Week structure, one inspection for each permit, buying permits, Vane's walk and his written reasons.
+  - Done when: a bot company earns all four permits in order; Vane fines an unlicensed cloud he can see and not one hidden by Fog.
+- [ ] **P5.6 Clement, the Almanac and the town.** Clement's growth, 21 Almanac entries, four looks for each address.
+  - Done when: a save at 0, 25, 50 and 100% produces four clearly different towns.
+- [ ] **P5.7 Working at someone else's depot.** Host's upgrades apply; guests bank pay and discoveries at home; nothing of the host's can be spent by a guest.
+  - Done when: tests cover a guest who is ahead of the host and one who is behind.
+- [ ] **P5.8 Retention counters.** No backend: Steam stats marked as aggregated, one for players who first launched, and one each for having played on day 1, 7 and 30 after that. A local copy for tests.
+  - Done when: a fake clock walks a player through 30 days and sets the right counters once; `tools/retention.gd` turns daily totals into D1, D7 and D30. Check the global stats calls in the Steamworks docs first.
+- [ ] **P5.9 Playtest build.** Version on screen, *Send feedback* in the pause menu with a log bundle the player can inspect first, crash notes on next launch.
+  - Done when: the soak passes on this build and the developer has uploaded it to Steam Playtest.
+
+The playtest needs at least five weeks to say anything about day 30. **Carry on into Phase 6 while it runs.**
+
+## Phase 6: The rest of the town
+
+- [ ] **P6.1 Seven more addresses.** The rest of DESIGN 8, in hill order, each with its own way of going wrong.
+  - Done when: as P4.5, and the town still meets its budgets.
+- [ ] **P6.2 All ten tickets, and days with a twist.** The remaining templates. Shift modifiers from data: wind turns at half time, market day, school holiday, wedding.
+  - Done when: the generator tests in P1.6 pass with everything switched on.
+- [ ] **P6.3 Nine blends.** Hail, Thermal, Haar, Diamond Dust and Thundersnow join the first four.
+  - Done when: each has its quirk tested, an Almanac entry and a shot.
+- [ ] **P6.4 Form 1.** Filing it, the one shift under a real sky, and the stamp returning with a new date.
+  - Done when: a bot company goes from an empty save to a filed form without a human.
+- [ ] **P6.5 Achievements, cloud saves, Deck.** Achievements that mark firsts and disasters, rich presence with *Join*, Auto-Cloud, controller glyphs, the Deck checklist in the Steamworks docs.
+  - Done when: each Deck requirement is listed with evidence, and two machines agree on a save.
+- [ ] **P6.6 Strings and translation.** All text in `strings/en.csv`, a pseudo-language that is 40% longer, notes for translators on the jokes.
+  - Done when: the pseudo-language breaks no screen and a test finds no literal text in `src/ui`.
+- [ ] **P6.7 Workshop packs.** Tickets, blends and town dressing as JSON and images. Never scripts, never scenes, never wearables.
+  - Done when: a pack with a mistake is refused with a reason, a pack containing a script is refused outright, and guests receive the host's pack list.
+- [ ] **GATE D (developer): do they come back?** Of the players from the playtest's first week, how many played on day 30? **At 10% or more, go on.** Under that, stop: read the feedback, fix the loop in Phases 2 to 5, and run the measure again. Do not build Phase 7 to compensate. You need about 300 first-week players; with that many, a true 10% shows up as anything from 7 to 13%.
+
+## Phase 7: Things to wear
+
+Read `docs/ECONOMY.md` before any task here.
+
+- [ ] **P7.1 Wardrobe.** Try on, wear, remember. Runs on `SteamFake`.
+  - Done when: three slots work on every body pose, and with the inventory unreachable everyone wears what was cached.
+- [ ] **P7.2 Patterns and the photo booth.** A pattern generator for canopies (panels, rings, dots, checks, pictures) and a scene that renders 200 and 2048 pixel icons with transparent backgrounds.
+  - Done when: one command renders every item in `wearables.json`, and two runs match.
+- [ ] **P7.3 Item definitions.** `tools/itemdefs.gd` builds the upload file. Tests for the five rules in ECONOMY 1.
+  - Done when: each rule has a test that fails on a deliberately bad entry, and weights, ids and icon links are validated.
+- [ ] **P7.4 Live inventory.** `SteamLive` inventory calls, with retries and a cache.
+  - Done when: tests cover slow, failed and empty answers through a stub, and the developer sees their real (private) inventory in the wardrobe.
+- [ ] **P7.5 Windfalls.** Ask once after a completed shift. If Steam grants something, it falls on the lawn and everyone watches it open.
+  - Done when: the results screen is complete with and without a grant; quitting during the animation loses nothing.
+- [ ] **P7.6 Mending.** Choose eight, choose the result, confirm, exchange.
+  - Done when: it is impossible to use up a worn item without a second confirmation.
+- [ ] **P7.7 Store and odds page.** Real prices from Steam, purchases through the overlay, an odds page generated from the same data as the drops.
+  - Done when: cancel, failure and success are all handled, and a test compares the odds page with the itemdef weights.
+- [ ] **P7.8 Seen by others.** Signed proof of what each player is wearing.
+  - Done when: a tampered proof shows the plain black umbrella and never an error.
+- [ ] **P7.9 The 44.** All launch items from ECONOMY 2, with tags written to the rules in DESIGN 2.
+  - Done when: a contact sheet of all 44 has been looked at and no two canopies are confusable at 10 m. The developer approves the art and the words.
+- [ ] **GATE E (developer): two real accounts.** Earn, mend, buy, refund, trade, list and sell between two accounts with items still private. Fill in ECONOMY 10.
+
+If Gate E slips, carry on with Phase 8: the demo has no items in it.
+
+## Phase 8: Demo and Next Fest
+
+- [ ] **P8.1 Demo flavour.** One codebase, a feature flag, the demo column of DESIGN 14, its own App ID. Saves carry into the full game.
+  - Done when: the demo build contains no full-game content files, and a demo save opens in the full game.
+- [ ] **P8.2 Hard to break.** 100 bot shifts under lag, odd resolutions, Steam closing mid-shift, sleep and wake, pulling the network cable, a full disk.
+  - Done when: each has a written result and none loses a company.
+- [ ] **P8.3 Ask for the wishlist.** At the end of the demo and in the menu, once, politely, through the Steam overlay.
+  - Done when: it never interrupts a shift.
+- [ ] **P8.4 Steam uploads.** SteamPipe scripts for demo, playtest and full game on separate branches. The developer signs in and runs them.
+  - Done when: a dry run succeeds and the steps are written in `docs/RELEASE.md`.
+- [ ] **GATE F (developer): demo submitted**, in time for the October 2027 Next Fest. A game can take part in one fest, ever.
+
+## Phase 9: Launch and the first season
+
+- [ ] **P9.1 What the demo taught us.** Read the logs and feedback, list the ten most common problems, fix them in that order.
+- [ ] **P9.2 Release candidate.** Full check, soak, perf and Deck run on the exact build to be released. Item visibility public only if Gate E passed. `docs/RELEASE.md` ticked line by line. The AI section of Steam's content survey answered from `assets/CREDITS.md`.
+- [ ] **GATE G (developer): release.**
+- [ ] **P9.3 First month.** Hotfix branch, daily read of logs and reviews into a short list, no new features for two weeks.
+- [ ] **P9.4 Season one.** The six held-back blends in three updates, 12 new wearables with their own generator, and the form to file again.

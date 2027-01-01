@@ -1,0 +1,9 @@
+.godot/
+*.tmp
+build/
+reports/
+.env
+secrets/
+steam_appid.txt
+CLAUDE.local.md
+.claude/settings.local.json

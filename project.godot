@@ -1,0 +1,48 @@
+; Engine configuration file. Keep hand edits small: Godot rewrites this file.
+config_version=5
+
+[application]
+
+config/name="Weather Permitting"
+config/version="0.0.1"
+run/main_scene="res://src/boot/boot.tscn"
+config/features=PackedStringArray("4.8", "Mobile")
+config/use_custom_user_dir=true
+config/custom_user_dir_name="WeatherPermitting"
+
+[audio]
+
+driver/enable_input=true
+
+[debug]
+
+gdscript/warnings/untyped_declaration=2
+gdscript/warnings/unsafe_property_access=2
+gdscript/warnings/unsafe_method_access=2
+gdscript/warnings/unsafe_call_argument=1
+gdscript/warnings/unused_variable=2
+gdscript/warnings/unused_parameter=2
+gdscript/warnings/shadowed_variable=2
+gdscript/warnings/narrowing_conversion=2
+gdscript/warnings/missing_await=2
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=800
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/gut/plugin.cfg")
+
+[physics]
+
+common/physics_ticks_per_second=60
+3d/physics_engine="Jolt Physics"
+common/physics_interpolation=true
+
+[rendering]
+
+renderer/rendering_method="mobile"

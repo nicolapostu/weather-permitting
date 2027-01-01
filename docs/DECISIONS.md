@@ -1,0 +1,19 @@
+# Decisions
+
+Newest at the bottom. One line on what, one on why. "Report" is the market report this game was designed from.
+
+| # | Decision | Why | Differs from the report? |
+|---|---|---|---|
+| 1 | Co-op job game with a persistent business, $9.99, free demo, cosmetics only | the report's recommendation; nothing found while designing argues against it | no |
+| 2 | Godot 4.8, GDScript, GodotSteam | as the report says, and for one more reason: scenes are text and the engine runs without a window, so Claude Code can build, run, test and photograph its own work | no |
+| 3 | GodotSteam as a GDExtension, not its custom editor builds | keeps the stock engine and templates; GodotSteam's own 4.8 builds were still being staggered out | refines it |
+| 4 | The cargo can hear you | proximity voice is where this genre's comedy comes from. The report does not mention it. Loudness is measured locally so it works on Discord too | adds to it |
+| 5 | Third person | the cargo is above your head, and you should see the umbrella you chose | not covered |
+| 6 | No crate and no key; a windfall is granted already resolved | without a server the game cannot grant a chosen key, and a tradable crate can be bought, which makes it a paid random item | yes, section 7 |
+| 7 | Mending gives an item you choose | buying commons to roll a random rare is a gamble by another route | yes, section 7 |
+| 8 | Store and permit items are untradable at launch | limits card fraud; easy to relax later, painful to tighten | yes, sections 1 and 7 |
+| 9 | No server; Steam's playtime rules are the only limit on farming | the report asks for both "verified by your server" and "no backend" | picks one |
+| 10 | Workshop carries gameplay packs, never wearables | free skins would undercut the ones that fund updates | narrows it |
+| 11 | October 2027 Next Fest | February 2027 was cancelled, and June comes before the persistent layer exists | yes, section 10 |
+| 12 | Items are built after the 30-day gate, content before it | the playtest needs five weeks to answer, and content is useful whatever it says | reorders it |
+| 13 | Stray storms from week one | the best thing in the game should not wait for the fourth permit | not covered |
