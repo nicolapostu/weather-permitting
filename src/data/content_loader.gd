@@ -573,6 +573,7 @@ static func _load_tuning(file: String, content: Content, errors: Array[ContentEr
 		ground.dry_wet_below = ground_entry.whole_at_least("dry_wet_below", 0)
 		ground.dry_snow_below = ground_entry.whole_at_least("dry_snow_below", 0)
 		ground.runoff_mps = ground_entry.positive("runoff_mps")
+		ground.step_hz = ground_entry.whole_at_least("step_hz", 1)
 		ground.live_puddle_s = ground_entry.positive("live_puddle_s")
 		ground.live_puddle_sit_s = ground_entry.positive("live_puddle_sit_s")
 		ground.stop_dry_m = ground_entry.non_negative("stop_dry_m")
@@ -589,6 +590,24 @@ static func _load_tuning(file: String, content: Content, errors: Array[ContentEr
 		pay.broken_keep_fine = pay_entry.whole_at_least("broken_keep_fine", 0)
 		pay.rainbow_tip_multiplier = pay_entry.positive("rainbow_tip_multiplier")
 		tuning.pay = pay
+	var reactions_entry: Entry = root.section("reactions")
+	if reactions_entry != null:
+		var reactions: TuningDef.ReactionTuning = TuningDef.ReactionTuning.new()
+		reactions.sun_warm_temp = reactions_entry.whole_at_least("sun_warm_temp", 0)
+		reactions.sun_melt_snow = reactions_entry.whole_at_least("sun_melt_snow", 0)
+		reactions.sun_steam_wet = reactions_entry.whole_at_least("sun_steam_wet", 0)
+		reactions.frost_snow = reactions_entry.whole_at_least("frost_snow", 0)
+		reactions.frost_thicken_wet = reactions_entry.whole_at_least("frost_thicken_wet", 0)
+		reactions.breeze_dry_wet = reactions_entry.whole_at_least("breeze_dry_wet", 0)
+		reactions.breeze_dry_every_steps = reactions_entry.whole_at_least("breeze_dry_every_steps", 1)
+		reactions.breeze_drift_snow = reactions_entry.whole_at_least("breeze_drift_snow", 0)
+		reactions.fog_damp_wet = reactions_entry.whole_at_least("fog_damp_wet", 0)
+		reactions.fog_damp_every_steps = reactions_entry.whole_at_least("fog_damp_every_steps", 1)
+		reactions.fog_patch_radius_m = reactions_entry.positive("fog_patch_radius_m")
+		reactions.fog_patch_density = reactions_entry.whole_at_least("fog_patch_density", 0)
+		reactions.thunder_flood_max_cells = reactions_entry.whole_at_least("thunder_flood_max_cells", 1)
+		reactions.thunder_crater_snow = reactions_entry.whole_at_least("thunder_crater_snow", 0)
+		tuning.reactions = reactions
 	content.tuning = tuning
 
 

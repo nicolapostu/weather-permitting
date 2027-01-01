@@ -99,10 +99,33 @@ class Ground:
 	var dry_wet_below: int = 0
 	var dry_snow_below: int = 0
 	var runoff_mps: float = 0.0
+	## Grid steps per second: the rate a tick in seconds is converted at.
+	var step_hz: int = 0
 	var live_puddle_s: float = 0.0
 	var live_puddle_sit_s: float = 0.0
 	var stop_dry_m: float = 0.0
 	var stop_ice_m: float = 0.0
+
+
+class ReactionTuning:
+	extends RefCounted
+	## DESIGN 6 reactions (P1.3). Amounts are per grid step, at ground.step_hz;
+	## the *_every_steps values are grid steps between the slow effects.
+
+	var sun_warm_temp: int = 0
+	var sun_melt_snow: int = 0
+	var sun_steam_wet: int = 0
+	var frost_snow: int = 0
+	var frost_thicken_wet: int = 0
+	var breeze_dry_wet: int = 0
+	var breeze_dry_every_steps: int = 0
+	var breeze_drift_snow: int = 0
+	var fog_damp_wet: int = 0
+	var fog_damp_every_steps: int = 0
+	var fog_patch_radius_m: float = 0.0
+	var fog_patch_density: int = 0
+	var thunder_flood_max_cells: int = 0
+	var thunder_crater_snow: int = 0
 
 
 class Pay:
@@ -125,6 +148,7 @@ var umbrella: Umbrella = null
 var mood: Mood = null
 var hearing: Hearing = null
 var ground: Ground = null
+var reactions: ReactionTuning = null
 var pay: Pay = null
 
 

@@ -46,6 +46,7 @@
     "dry_wet_below": 40,
     "dry_snow_below": 20,
     "runoff_mps": 1,
+    "step_hz": 5,
     "live_puddle_s": 3,
     "live_puddle_sit_s": 2,
     "stop_dry_m": 0.3,
@@ -59,5 +60,21 @@
     "broken_keep_ticket_share": 0.5,
     "broken_keep_fine": 15,
     "rainbow_tip_multiplier": 2
+  },
+  "reactions": {
+    "sun_warm_temp": 2,
+    "sun_melt_snow": 8,
+    "sun_steam_wet": 4,
+    "frost_snow": 12,
+    "frost_thicken_wet": 8,
+    "breeze_dry_wet": 1,
+    "breeze_dry_every_steps": 5,
+    "breeze_drift_snow": 8,
+    "fog_damp_wet": 1,
+    "fog_damp_every_steps": 5,
+    "fog_patch_radius_m": 1.5,
+    "fog_patch_density": 50,
+    "thunder_flood_max_cells": 200,
+    "thunder_crater_snow": 30
   }
 }
