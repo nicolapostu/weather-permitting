@@ -67,7 +67,8 @@
     "max_tip_share": 0.3,
     "broken_keep_ticket_share": 0.5,
     "broken_keep_fine": 15,
-    "rainbow_tip_multiplier": 2
+    "rainbow_tip_multiplier": 2,
+    "overhead_share": 0.1
   },
   "reactions": {
     "sun_warm_temp": 2,

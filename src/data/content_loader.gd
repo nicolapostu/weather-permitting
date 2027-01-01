@@ -599,6 +599,7 @@ static func _load_tuning(file: String, content: Content, errors: Array[ContentEr
 		pay.broken_keep_ticket_share = pay_entry.share("broken_keep_ticket_share")
 		pay.broken_keep_fine = pay_entry.whole_at_least("broken_keep_fine", 0)
 		pay.rainbow_tip_multiplier = pay_entry.positive("rainbow_tip_multiplier")
+		pay.overhead_share = pay_entry.share("overhead_share")
 		tuning.pay = pay
 	var reactions_entry: Entry = root.section("reactions")
 	if reactions_entry != null:

@@ -142,3 +142,14 @@ save.reason.not_json,The save file is damaged.
 save.reason.write_failed,The save could not be written.
 save.notice.new_company,No save found. Starting a new company.
 save.notice.previous_copy,"The newest save could not be read, so the previous copy was loaded."
+echo.log.keep_broken,A promise was broken
+echo.log.cloud_went_off,A cloud went off
+echo.log.ticket_unfinished,A job was left half done
+echo.headline.keep_broken,PROMISE BROKEN!
+echo.headline.cloud_went_off,CLOUD GOES OFF!
+echo.headline.ticket_unfinished,LEFT HALF DONE
+echo.headline.all_well,ALL QUIET IN LITTLE MIZZLING
+fine.reason.keep_broken,A keep condition was broken
+shift.end_reason.host_left,"The host left, so the shift ended. Everyone is paid for finished tickets."
+shift.end_reason.player_quit,"A player quit, so the shift ended. Everyone is paid for finished tickets."
+shift.end_reason.all_done,Every ticket is done. The shift ended early.

@@ -152,6 +152,9 @@ class Pay:
 	var broken_keep_ticket_share: float = 0.0
 	var broken_keep_fine: int = 0
 	var rainbow_tip_multiplier: float = 0.0
+	## Share of pay + tips the Department's overhead is shown to be (DESIGN 7,
+	## shown and never deducted: the company is paid the whole pay).
+	var overhead_share: float = 0.0
 
 
 class TeamDef:
