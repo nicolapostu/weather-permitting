@@ -1,11 +1,11 @@
 {
   "elements": [
-    {"id": "drizzle", "name_key": "element.drizzle.name", "temper": 1.0},
-    {"id": "breeze", "name_key": "element.breeze.name", "temper": 1.1},
-    {"id": "sun", "name_key": "element.sun.name", "temper": 0.7},
-    {"id": "frost", "name_key": "element.frost.name", "temper": 0.9},
-    {"id": "fog", "name_key": "element.fog.name", "temper": 0.6},
-    {"id": "thunder", "name_key": "element.thunder.name", "temper": 1.5}
+    {"id": "drizzle", "name_key": "element.drizzle.name", "temper": 1.0, "wind_mps": 0},
+    {"id": "breeze", "name_key": "element.breeze.name", "temper": 1.1, "wind_mps": 3},
+    {"id": "sun", "name_key": "element.sun.name", "temper": 0.7, "wind_mps": 0},
+    {"id": "frost", "name_key": "element.frost.name", "temper": 0.9, "wind_mps": 0},
+    {"id": "fog", "name_key": "element.fog.name", "temper": 0.6, "wind_mps": 0},
+    {"id": "thunder", "name_key": "element.thunder.name", "temper": 1.5, "wind_mps": 0}
   ],
   "mood": {
     "min": 0,

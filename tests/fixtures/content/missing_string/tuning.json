@@ -5,7 +5,7 @@
     {"id": "l", "radius_m": 1.6, "lift_n": 820, "rain_s": 40, "mass_kg": 30, "spring_n_per_m": 420, "damping_ns_per_m": 90, "drag_ns_per_m": 42, "drizzle_wet_per_s": 40, "drizzle_radius_m": 2.5}
   ],
   "player": {"walk_mps": 4, "run_mps": 6, "mass_kg": 70, "grip_dry_mps2": 30, "grip_ice_mps2": 2, "grip_air_mps2": 4},
-  "rope": {"rest_m": 1.5, "hand_height_m": 1.2, "dropped_rise_m": 7},
+  "rope": {"rest_m": 1.5, "hand_height_m": 1.2, "dropped_rise_m": 7, "max_hand_mps": 12},
   "umbrella": {"fall_speed_mps": 2.5, "hook_reach_m": 5},
   "mood": {
     "shout_in_m": 8,

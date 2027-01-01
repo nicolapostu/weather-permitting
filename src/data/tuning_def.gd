@@ -34,13 +34,17 @@ class Player:
 	var grip_air_mps2: float = 0.0
 
 
-class Rope:
+class RopeTuning:
 	extends RefCounted
 	## DESIGN 5 and ARCHITECTURE 5.
 
 	var rest_m: float = 0.0
 	var hand_height_m: float = 0.0
 	var dropped_rise_m: float = 0.0
+	## Fastest hand speed the rope's damping term trusts, in m/s. It is twice
+	## the run speed (DESIGN 5: run 6 m/s): a position jump faster than this,
+	## such as a respawn or a network correction, is capped to this speed.
+	var max_hand_mps: float = 0.0
 
 
 class Umbrella:
@@ -201,7 +205,7 @@ class ScriptedTeams:
 
 var cloud_sizes: Array[CloudSize] = []
 var player: Player = null
-var rope: Rope = null
+var rope: RopeTuning = null
 var umbrella: Umbrella = null
 var mood: Mood = null
 var hearing: Hearing = null

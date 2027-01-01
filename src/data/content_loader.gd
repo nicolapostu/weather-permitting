@@ -516,10 +516,11 @@ static func _load_tuning(file: String, content: Content, errors: Array[ContentEr
 		tuning.player = player
 	var rope_entry: Entry = root.section("rope")
 	if rope_entry != null:
-		var rope: TuningDef.Rope = TuningDef.Rope.new()
+		var rope: TuningDef.RopeTuning = TuningDef.RopeTuning.new()
 		rope.rest_m = rope_entry.positive("rest_m")
 		rope.hand_height_m = rope_entry.positive("hand_height_m")
 		rope.dropped_rise_m = rope_entry.positive("dropped_rise_m")
+		rope.max_hand_mps = rope_entry.positive("max_hand_mps")
 		tuning.rope = rope
 	var umbrella_entry: Entry = root.section("umbrella")
 	if umbrella_entry != null:
@@ -675,6 +676,7 @@ static func _load_weather(file: String, content: Content, errors: Array[ContentE
 		element.name_key = entry.text("name_key")
 		_check_key(entry, "name_key", element.name_key, content)
 		element.temper = entry.positive("temper")
+		element.wind_mps = entry.non_negative("wind_mps")
 		weather.elements.append(element)
 	var mood_entry: Entry = root.section("mood")
 	if mood_entry != null:
