@@ -20,6 +20,7 @@
       "Read(./.env)",
       "Read(./secrets/**)",
       "Edit(./addons/gut/**)",
+      "Edit(./addons/godotsteam/**)",
       "Bash(steamcmd *)"
     ]
   },

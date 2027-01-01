@@ -172,12 +172,20 @@ Keep calling `getVoice` after stopping until it reports that recording has ended
 Only `src/platform/` may name the `Steam` singleton. `SteamFake` must run the entire game, including items, from a local file, so that development, tests and CI never need Steam.
 
 ```
-identity()  lobby_create/join/invite/leave   peer_for_host()/peer_for_guest(lobby)
+identity()  lobby_create/join/invite/leave   peer_for_host(lobby)/peer_for_guest(lobby)
 inventory_items()  request_windfall()  mend(target, parts)  store_prices()  buy(defs)
 achievement(id)  stat_add(id, n)  rich_presence(text, lobby)  cloud_status()  open_url(url)
 ```
 
-Names confirmed in the GodotSteam docs on 1 January 2027 (the page is titled MultiplayerPeer; the class should be `SteamMultiplayerPeer`, check in `P0.3`): `host_with_lobby(lobby_id)`, `.connect_to_lobby(lobby_id)`, `.create_host(port)`, `.create_client(steam_id, port)`; `triggerItemDrop`, `exchangeItems`, `addPromoItem`, `getAllItems`, `getResultItems`, `destroyResult`, `requestPrices`, `getItemsWithPrices`, `startPurchase`, `serializeResult`, `deserializeResult`, `checkResultSteamID`; signals `inventory_result_ready`, `inventory_full_update`, `inventory_request_prices_result`, `inventory_start_purchase_result`. Signatures shift between releases, so open godotsteam.com/classes/ before calling anything and do not write these from memory.
+Checked against the installed GodotSteam 4.24 GDExtension on 1 January 2027 (`P0.3`, its ClassDB metadata, the v4.24-gde source and godotsteam.com/classes/). The extension registers the singleton `Steam` and the class `SteamMultiplayerPeer` (extends `MultiplayerPeerExtension`); the docs page called MultiplayerPeer is that class.
+
+- Peer: `host_with_lobby(lobby_id) -> Error`, `connect_to_lobby(lobby_id) -> Error`, `create_host(virtual_port = 0) -> Error`, `create_client(steam_id, virtual_port = 0) -> Error`. The argument is `virtual_port`, not `port`.
+- Inventory: `getAllItems() -> handle`, `getResultItems(this_inventory_handle = 0) -> Array` of flat rows `{item_id, item_definition, flags, quantity}`, `destroyResult(this_inventory_handle = 0)`, `triggerItemDrop(definition) -> handle`, `exchangeItems(output_items, output_quantity, input_items, input_quantity) -> handle`, `addPromoItem(item) -> handle`, `requestPrices()`, `getItemsWithPrices() -> Array` of flat rows `{item, price, base_price}`, `startPurchase(items, quantity)`, `serializeResult(this_inventory_handle = 0) -> PackedByteArray`, `deserializeResult(buffer) -> handle`, `checkResultSteamID(steam_id_expected, this_inventory_handle = 0) -> bool`. The rows are flat in the installed 4.24 extension: godotsteam.com/classes still shows them wrapped in `item_info` and `price_group`, which the extension does not do.
+- Inventory signals: `inventory_result_ready(result, inventory_handle)`, `inventory_full_update(inventory_handle)`, `inventory_request_prices_result(result, currency)`, `inventory_start_purchase_result(result, order_id, transaction_id)`.
+- Boot, identity and lobbies: `steamInitEx(app_id = 0, embed_callbacks = false) -> {status, verbal}`, `isSteamRunning() -> bool`, `getSteamID() -> int`, `getPersonaName() -> String`, `createLobby(lobby_type, max_members)`, `joinLobby(steam_lobby_id)`, `inviteUserToLobby(steam_lobby_id, steam_id_invitee) -> bool`, `leaveLobby(steam_lobby_id)`; signals `lobby_created(connect, lobby_id)`, `lobby_joined(lobby, permissions, locked, response)`.
+- No `addStatInt` and no `activateAchievement` in 4.24: `stat_add` is `getStatInt` + `setStatInt` + `storeStats`; `achievement` is `setAchievement` + `storeStats`. Presence, cloud and URLs: `setRichPresence(key, value) -> bool` (keys `status` and `steam_player_group`), `isCloudEnabledForAccount() -> bool`, `isCloudEnabledForApp() -> bool`, `activateGameOverlayToWebPage(url, webpage_mode = 0)`.
+
+Signatures shift between releases, so check the installed extension or godotsteam.com/classes/ before calling anything and do not write these from memory.
 
 App ID 480 is fine for lobbies, relays and voice. Items, stats and achievements need your own App ID.
 

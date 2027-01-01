@@ -3,9 +3,9 @@
 ## Now
 
 - **Phase:** 0
-- **Next task:** P0.3
-- **Last green check:** `bash tools/check.sh` printed `check: OK` on 1 January 2027 (Windows, Godot 4.8.stable.official.6b1d9928d); CI green on `main` at `bae017c` (run 53175365606)
-- **Waiting on the developer:** P0.3 needs one `--smoke` run with Steam closed and your confirmation that `steam: live Spectr` is your persona name. Also `GODOT_BIN` set in your shell (`D:/PATH_Programs/Godot_v4.8-stable_win64_console.exe`), and the rest of January in docs/YOUR_TASKS.md
+- **Next task:** P0.4
+- **Last green check:** `bash tools/check.sh` printed `check: OK` on 1 January 2027 (Windows, Godot 4.8.stable.official.6b1d9928d) with P0.3 merged: lint 19 files, unit 19 tests, net_probe OK
+- **Waiting on the developer:** `GODOT_BIN` set in your shell (`D:/PATH_Programs/Godot_v4.8-stable_win64_console.exe`), and the rest of January in docs/YOUR_TASKS.md
 
 ## How to work this plan
 
@@ -43,8 +43,9 @@ The kit already contains a working project skeleton, a test runner, a screenshot
 - [x] **P0.2 Repository and CI.** First commit, then a GitHub Actions workflow on Ubuntu that installs the Godot version named in `tools/godot-version.txt`, `xvfb` and `mesa-vulkan-drivers`, runs `tools/check.sh`, renders one screenshot and uploads `reports/`.
   - Done when: CI is green on `main`, and red on a throwaway branch with one broken test. Ask before pushing.
   - Evidence (1 January 2027): workflow `.github/workflows/ci.yml`; green on `main` at `bae017c` (run 53175365606, seven steps, 65 s, https://github.com/nicolapostu/weather-permitting/actions/runs/53175365606); red on `ci/throwaway-broken-test` at `c5af1fd` with one broken test (run 53175618175, step "Check" failed and the screenshot step was skipped, https://github.com/nicolapostu/weather-permitting/actions/runs/53175618175); the same broken test fails locally (`check: FAILED at unit`, `["4.8"] expected to equal ["4.7"]`, exit 1).
-- [ ] **P0.3 Steam plugin and the fake.** Install the GodotSteam 4.24 GDExtension in `addons/godotsteam`, then deny edits there in `.claude/settings.json`, as for GUT. Write `SteamService` with `SteamLive` and `SteamFake` (ARCHITECTURE 9). Choose at boot; `--steam=fake` forces the fake.
+- [x] **P0.3 Steam plugin and the fake.** Install the GodotSteam 4.24 GDExtension in `addons/godotsteam`, then deny edits there in `.claude/settings.json`, as for GUT. Write `SteamService` with `SteamLive` and `SteamFake` (ARCHITECTURE 9). Choose at boot; `--steam=fake` forces the fake.
   - Done when: with Steam closed, `--smoke` exits 0 and logs `steam: fake`; unit tests cover the fake's identity and inventory; the class name and the calls listed in ARCHITECTURE 9 are confirmed against the installed plugin and corrected there if wrong; the developer confirms that with Steam running and App ID 480 the log shows their persona name.
+  - Evidence (1 January 2027): with Steam closed, `godot --headless --path . -- --smoke` printed `steam: fake` and exited 0 (also with `--steam=fake`, and from the exported Windows build); `tests/unit/test_steam_fake.gd` (11 tests) covers the fake's identity and inventory and `tests/unit/test_steam_service.gd` (6 tests) the choice of service, the flat 4.24 inventory rows and the rule that only `src/platform` names `Steam`; full check `lint: 19 files checked, 0 failed`, `unit: 19 tests in 3 of 3 files`, `net_probe: OK`, `check: OK`; ARCHITECTURE 9 was checked against the installed extension (ClassDB, the v4.24-gde source and the binaries) and corrected: `SteamMultiplayerPeer`, `virtual_port`, `steamInitEx(app_id, embed_callbacks)`, flat `getResultItems` and `getItemsWithPrices` rows, no `addStatInt` or `activateAchievement`; with Steam running and App ID 480 the log showed `steam: live Spectr`, and the developer confirmed that is their persona name.
 - [ ] **P0.4 Logs that tell the truth.** A `Log` helper with levels and a category, a rotating file in `user://logs`, and a counter of script errors that tests can read.
   - Done when: a scene or network test fails if any script error is logged during it, proved by a test that causes one on purpose.
 
