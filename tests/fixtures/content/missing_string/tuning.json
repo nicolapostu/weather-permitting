@@ -57,6 +57,9 @@
     "stop_dry_m": 0.3,
     "stop_ice_m": 3
   },
+  "town": {
+    "looks": 4
+  },
   "pay": {
     "base": 55,
     "per_permit_beyond": 22,

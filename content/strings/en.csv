@@ -129,3 +129,16 @@ ticket.green_rainbow,It's for the photographs.
 ticket.green_live_delivery,She's six and wants a cloud. A nice one.
 ticket.harbour_steps_collection,There's a wild one down here. It's eaten the bunting.
 ticket.laundry_keep_dry,I am paying you to do nothing. Do it carefully.
+company.reason.not_enough_money,Not enough bob for that.
+company.reason.upgrade_maxed,That upgrade is already at its last level.
+company.reason.permit_owned,You already have that permit.
+company.reason.unknown_upgrade,There is no such upgrade.
+company.reason.unknown_permit,There is no such permit.
+save.reason.not_an_object,The save file is not a company.
+save.reason.newer_version,The save file was written by a newer version of the game.
+save.reason.wrong_shape,The save file is missing something or has a bad value.
+save.reason.not_readable,The save file could not be opened.
+save.reason.not_json,The save file is damaged.
+save.reason.write_failed,The save could not be written.
+save.notice.new_company,No save found. Starting a new company.
+save.notice.previous_copy,"The newest save could not be read, so the previous copy was loaded."

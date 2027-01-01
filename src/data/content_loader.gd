@@ -584,6 +584,11 @@ static func _load_tuning(file: String, content: Content, errors: Array[ContentEr
 		ground.stop_dry_m = ground_entry.non_negative("stop_dry_m")
 		ground.stop_ice_m = ground_entry.positive("stop_ice_m")
 		tuning.ground = ground
+	var town_entry: Entry = root.section("town")
+	if town_entry != null:
+		var town: TuningDef.Town = TuningDef.Town.new()
+		town.looks = town_entry.whole_at_least("looks", 1)
+		tuning.town = town
 	var pay_entry: Entry = root.section("pay")
 	if pay_entry != null:
 		var pay: TuningDef.Pay = TuningDef.Pay.new()

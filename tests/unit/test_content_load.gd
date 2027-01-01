@@ -376,6 +376,11 @@ func test_tuning_ground() -> void:
 	assert_almost_eq(ground.stop_ice_m, 3.0, 0.0001)
 
 
+func test_tuning_town() -> void:
+	var town: TuningDef.Town = _content.tuning.town
+	assert_eq(town.looks, 4, "DESIGN 9: each address has four looks")
+
+
 func test_tuning_pay() -> void:
 	var pay: TuningDef.Pay = _content.tuning.pay
 	assert_eq(pay.base, 55)
@@ -400,7 +405,7 @@ func test_imported_strings_answer_every_key() -> void:
 			if imported.get_message(key) != _content.strings[key]:
 				wrong.append(key)
 	assert_eq(wrong.size(), 0, "keys the imported translation answers differently: %s" % str(wrong))
-	assert_eq(_content.strings.size(), 130)
+	assert_eq(_content.strings.size(), 143)
 
 
 func test_content_loads_from_the_imported_strings() -> void:
@@ -416,7 +421,7 @@ func test_content_loads_from_the_imported_strings() -> void:
 
 
 func test_strings_table() -> void:
-	assert_eq(_content.strings.size(), 130)
+	assert_eq(_content.strings.size(), 143)
 	assert_eq(_content.text("permit.sun.name"), "Sun")
 	assert_eq(_content.text("blend.ball_lightning.quirk"), "Follows the loudest player")
 	assert_eq(_content.text("upgrade.cold_store.does"), "keeps 1, 2, 3 finished clouds for the next shift")

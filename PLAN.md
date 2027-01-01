@@ -3,8 +3,8 @@
 ## Now
 
 - **Phase:** 1
-- **Next task:** P1.8 (verified, ready to merge)
-- **Last green check:** `bash tools/check.sh` printed `check: OK` on 1 January 2027 (Windows, Godot 4.8.stable.official.6b1d9928d) with P1.5 merged: lint 61 files, unit 173 tests, scene 5 tests, net_probe OK
+- **Next task:** P1.6
+- **Last green check:** `bash tools/check.sh` printed `check: OK` on 1 January 2027 (Windows, Godot 4.8.stable.official.6b1d9928d) with P1.8 merged: lint 65 files, unit 207 tests, scene 5 tests, net_probe OK
 - **Waiting on the developer:** `GODOT_BIN` set in your shell (`D:/PATH_Programs/Godot_v4.8-stable_win64_console.exe`), and the rest of January in docs/YOUR_TASKS.md
 
 ## How to work this plan
@@ -73,8 +73,9 @@ Everything in `src/sim`, test first, no nodes. `/goal` works well here: every re
   - Done when: 10,000 generated tickets contain none that needs an unlicensed element (Collection excepted), none that contradicts another at the same address, and none beyond what the team's largest cloud can do; each template has a test that passes it and one that fails it.
 - [ ] **P1.7 The shift.** `ShiftModel`: phases, clock, bell, new tickets at 3:00 and 6:00, pay, tips, fines, results, and a log of what went wrong for the *Mizzling Echo*.
   - Done when: pay matches a worked example for each player count; ending early pays only finished tickets; the same seed and inputs always give the same results.
-- [ ] **P1.8 Company and saves.** `Company` plus the save rules in ARCHITECTURE 10.
+- [x] **P1.8 Company and saves.** `Company` plus the save rules in ARCHITECTURE 10.
   - Done when: a save cut off half way through writing still leaves a loadable company; a corrupt newest file falls back to the previous one and says so; a version 0 sample migrates to version 1.
+  - Evidence (1 January 2027, Windows, Godot 4.8.stable.official.6b1d9928d): `test_save_cut_off_half_way_leaves_the_previous_company_loadable` printed `company_store: half-written temp 239 of 479 chars left; loaded company.json money 600 yard 1 sun true squall true depot 2 shifts 9; equals saved true`; `test_corrupt_newest_file_falls_back_to_the_previous_copy_and_says_so` printed `company_store: corrupt company.json -> used company.1.json, money 480, yard 1, used_backup true, notice_key save.notice.previous_copy`; `test_version_0_sample_migrates_to_version_1` printed `company: company_v0.json -> version 1, money 480, yard 1, still 2, rope_rack 0, sun true, frost false, almanac 2, depot 1, windmill 2, shifts_worked 9, inspections 0/0, forms 0`; `test_a_blocked_rotation_leaves_every_save_already_on_disk` printed `company_store: rotation blocked at company.3.json -> ok false, reason save.reason.write_failed; company.json still 440, company.1.json 330, company.2.json 220`; full check: `lint: 65 files checked, 0 failed`, `unit: 207 tests in 15 of 15 files`, `scene: 5 tests in 2 of 2 files`, `net_probe: OK`, `test_harness_script_errors: OK`, `check: OK`; an independent review passed all three clauses, and a second review of the fixes passed again.
 - [ ] **P1.9 Progression budget.** A simulated company buys everything in price order, using real content files.
   - Done when: a test holds the results of DESIGN 11: 39 to 51 shifts at ordinary quality for one to four players, 30 to 70 across weak to excellent teams, never more than 7 shifts between purchases.
 - [ ] **P1.10 Whole shifts on paper.** A headless runner plays 200 seeded shifts with scripted teams and writes `reports/balance.csv`: income, tickets done, clouds gone off, by player count.

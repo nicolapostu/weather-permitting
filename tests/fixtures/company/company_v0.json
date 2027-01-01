@@ -1,0 +1,8 @@
+{
+  "money": 480,
+  "upgrades": {"yard": 1, "still": 2},
+  "permits": ["drizzle", "breeze", "sun"],
+  "almanac": ["squall", "sun_shower"],
+  "town": {"depot": 1, "windmill": 2},
+  "shifts_worked": 9
+}

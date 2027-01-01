@@ -133,6 +133,14 @@ class ReactionTuning:
 	var thunder_crater_snow: int = 0
 
 
+class Town:
+	extends RefCounted
+	## The town that remembers (DESIGN 9): how many looks each address has,
+	## from neglected to thriving.
+
+	var looks: int = 0
+
+
 class Pay:
 	extends RefCounted
 	## DESIGN 7 pay (tune) and the rainbow tip rule in DESIGN 6.
@@ -192,6 +200,7 @@ var mood: Mood = null
 var hearing: Hearing = null
 var ground: Ground = null
 var reactions: ReactionTuning = null
+var town: Town = null
 var pay: Pay = null
 var scripted_teams: ScriptedTeams = null
 
