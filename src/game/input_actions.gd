@@ -14,11 +14,18 @@ const CAMERA_LEFT: StringName = &"camera_left"
 const CAMERA_RIGHT: StringName = &"camera_right"
 const CAMERA_UP: StringName = &"camera_up"
 const CAMERA_DOWN: StringName = &"camera_down"
+## Holds the umbrella open while pressed, or flips it when Umbrella.toggle is on.
+const UMBRELLA: StringName = &"umbrella"
+## Hooks a rope on the nearest cloud in reach.
+const HOOK: StringName = &"hook"
+## Jumps while on the floor.
+const JUMP: StringName = &"jump"
 
 ## Every action this class registers, for clearing input and for tests.
 const ALL: Array[StringName] = [
 	MOVE_FORWARD, MOVE_BACK, MOVE_LEFT, MOVE_RIGHT, RUN,
 	CAMERA_LEFT, CAMERA_RIGHT, CAMERA_UP, CAMERA_DOWN,
+	UMBRELLA, HOOK, JUMP,
 ]
 
 const DEADZONE: float = 0.2
@@ -36,6 +43,9 @@ static func register() -> void:
 	var camera_right: Array[InputEvent] = [_axis(JOY_AXIS_RIGHT_X, 1.0)]
 	var camera_up: Array[InputEvent] = [_axis(JOY_AXIS_RIGHT_Y, -1.0)]
 	var camera_down: Array[InputEvent] = [_axis(JOY_AXIS_RIGHT_Y, 1.0)]
+	var umbrella: Array[InputEvent] = [_mouse_button(MOUSE_BUTTON_RIGHT), _button(JOY_BUTTON_LEFT_SHOULDER)]
+	var hook: Array[InputEvent] = [_key(KEY_E), _mouse_button(MOUSE_BUTTON_LEFT), _button(JOY_BUTTON_X)]
+	var jump: Array[InputEvent] = [_key(KEY_SPACE), _button(JOY_BUTTON_A)]
 	_add(MOVE_FORWARD, forward)
 	_add(MOVE_BACK, back)
 	_add(MOVE_LEFT, left)
@@ -45,6 +55,9 @@ static func register() -> void:
 	_add(CAMERA_RIGHT, camera_right)
 	_add(CAMERA_UP, camera_up)
 	_add(CAMERA_DOWN, camera_down)
+	_add(UMBRELLA, umbrella)
+	_add(HOOK, hook)
+	_add(JUMP, jump)
 
 
 static func _add(action: StringName, events: Array[InputEvent]) -> void:
@@ -71,4 +84,11 @@ static func _axis(axis: JoyAxis, value: float) -> InputEventJoypadMotion:
 static func _button(button: JoyButton) -> InputEventJoypadButton:
 	var event: InputEventJoypadButton = InputEventJoypadButton.new()
 	event.button_index = button
+	return event
+
+
+static func _mouse_button(button: MouseButton) -> InputEventMouseButton:
+	var event: InputEventMouseButton = InputEventMouseButton.new()
+	event.button_index = button
+	event.pressed = true
 	return event

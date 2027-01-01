@@ -28,6 +28,7 @@ class Player:
 
 	var walk_mps: float = 0.0
 	var run_mps: float = 0.0
+	var jump_mps: float = 0.0
 	var mass_kg: float = 0.0
 	var grip_dry_mps2: float = 0.0
 	var grip_ice_mps2: float = 0.0
@@ -47,12 +48,14 @@ class RopeTuning:
 	var max_hand_mps: float = 0.0
 
 
-class Umbrella:
+class UmbrellaTuning:
 	extends RefCounted
-	## DESIGN 5.
+	## DESIGN 5. Named UmbrellaTuning so the game's Umbrella node class can use
+	## the plain name.
 
 	var fall_speed_mps: float = 0.0
 	var hook_reach_m: float = 0.0
+	var length_m: float = 0.0
 
 
 class Mood:
@@ -207,7 +210,7 @@ class ScriptedTeams:
 var cloud_sizes: Array[CloudSize] = []
 var player: Player = null
 var rope: RopeTuning = null
-var umbrella: Umbrella = null
+var umbrella: UmbrellaTuning = null
 var mood: Mood = null
 var hearing: Hearing = null
 var ground: Ground = null

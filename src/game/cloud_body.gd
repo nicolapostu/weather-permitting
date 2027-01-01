@@ -14,6 +14,9 @@ extends RigidBody3D
 ## dropped_rise_m. The spike never rises above the ceiling, so its table is
 ## unchanged.
 
+## The group every cloud joins, so a closed umbrella can find the nearest one.
+const GROUP: StringName = &"clouds"
+
 ## The sim side of this cloud: size, element, volume and mood (DESIGN 4).
 var model: CloudModel = null
 ## The size tuning this body was configured with.
@@ -65,6 +68,10 @@ func is_dropped() -> bool:
 		if rope.is_active():
 			return false
 	return true
+
+
+func _ready() -> void:
+	add_to_group(GROUP)
 
 
 func _physics_process(delta: float) -> void:

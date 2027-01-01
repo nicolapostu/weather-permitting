@@ -1,7 +1,8 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://src/game/player_body.gd" id="1_body"]
 [ext_resource type="Script" path="res://src/game/player_camera.gd" id="2_camera"]
+[ext_resource type="Script" path="res://src/game/umbrella.gd" id="3_umbrella"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.4
@@ -21,6 +22,9 @@ shape = SubResource("CapsuleShape3D_body")
 [node name="Mesh" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
 mesh = SubResource("CapsuleMesh_body")
+
+[node name="Umbrella" type="Node3D" parent="."]
+script = ExtResource("3_umbrella")
 
 [node name="Camera" type="Camera3D" parent="."]
 script = ExtResource("2_camera")

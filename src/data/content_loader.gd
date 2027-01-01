@@ -509,6 +509,7 @@ static func _load_tuning(file: String, content: Content, errors: Array[ContentEr
 		var player: TuningDef.Player = TuningDef.Player.new()
 		player.walk_mps = player_entry.positive("walk_mps")
 		player.run_mps = player_entry.positive("run_mps")
+		player.jump_mps = player_entry.positive("jump_mps")
 		player.mass_kg = player_entry.positive("mass_kg")
 		player.grip_dry_mps2 = player_entry.positive("grip_dry_mps2")
 		player.grip_ice_mps2 = player_entry.positive("grip_ice_mps2")
@@ -524,9 +525,10 @@ static func _load_tuning(file: String, content: Content, errors: Array[ContentEr
 		tuning.rope = rope
 	var umbrella_entry: Entry = root.section("umbrella")
 	if umbrella_entry != null:
-		var umbrella: TuningDef.Umbrella = TuningDef.Umbrella.new()
+		var umbrella: TuningDef.UmbrellaTuning = TuningDef.UmbrellaTuning.new()
 		umbrella.fall_speed_mps = umbrella_entry.positive("fall_speed_mps")
 		umbrella.hook_reach_m = umbrella_entry.positive("hook_reach_m")
+		umbrella.length_m = umbrella_entry.positive("length_m")
 		tuning.umbrella = umbrella
 	var mood_entry: Entry = root.section("mood")
 	if mood_entry != null:
