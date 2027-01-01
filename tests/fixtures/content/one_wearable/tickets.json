@@ -1,15 +1,15 @@
 {
   "templates": [
-    {"id": "soak", "name_key": "template.soak.name", "goal": "wet", "share": 0.7, "hold_s": 5},
-    {"id": "dry", "name_key": "template.dry.name", "goal": "dry", "share": 0.9},
-    {"id": "freeze", "name_key": "template.freeze.name", "goal": "ice", "share": 0.7},
-    {"id": "snow", "name_key": "template.snow.name", "goal": "snow", "share": 0.7},
-    {"id": "fog_in", "name_key": "template.fog_in.name", "goal": "fog", "share": 0.7, "hold_s": 30},
-    {"id": "wind", "name_key": "template.wind.name", "goal": "wind", "hold_s": 30},
-    {"id": "strike", "name_key": "template.strike.name", "goal": "strike", "strikes_min": 1, "strikes_max": 3},
-    {"id": "rainbow", "name_key": "template.rainbow.name", "goal": "rainbow", "hold_s": 20},
-    {"id": "live_delivery", "name_key": "template.live_delivery.name", "goal": "live"},
-    {"id": "collection", "name_key": "template.collection.name", "goal": "collection", "stray_solo": "m", "stray_coop": "l"}
+    {"id": "soak", "name_key": "template.soak.name", "goal": "wet", "share": 0.7, "hold_s": 5, "needs": [["drizzle"]]},
+    {"id": "dry", "name_key": "template.dry.name", "goal": "dry", "share": 0.9, "needs": [["sun"], ["breeze"]]},
+    {"id": "freeze", "name_key": "template.freeze.name", "goal": "ice", "share": 0.7, "needs": [["drizzle", "frost"]]},
+    {"id": "snow", "name_key": "template.snow.name", "goal": "snow", "share": 0.7, "needs": [["frost"]]},
+    {"id": "fog_in", "name_key": "template.fog_in.name", "goal": "fog", "share": 0.7, "hold_s": 30, "needs": [["fog"]]},
+    {"id": "wind", "name_key": "template.wind.name", "goal": "wind", "hold_s": 30, "needs": [["breeze"]]},
+    {"id": "strike", "name_key": "template.strike.name", "goal": "strike", "strikes_min": 1, "strikes_max": 3, "needs": [["thunder"]]},
+    {"id": "rainbow", "name_key": "template.rainbow.name", "goal": "rainbow", "hold_s": 20, "needs": [["drizzle", "sun"]]},
+    {"id": "live_delivery", "name_key": "template.live_delivery.name", "goal": "live", "needs": [["drizzle"], ["breeze"], ["sun"], ["frost"], ["fog"], ["thunder"]]},
+    {"id": "collection", "name_key": "template.collection.name", "goal": "collection", "stray_solo": "m", "stray_coop": "l", "needs": []}
   ],
   "keeps": [
     {"id": "keep_dry", "name_key": "keep.keep_dry.name"},
@@ -18,17 +18,17 @@
     {"id": "no_lightning", "name_key": "keep.no_lightning.name"}
   ],
   "lines": [
-    {"id": "allotments_soak", "address": "allotments", "template": "soak", "text_key": "ticket.allotments_soak"},
-    {"id": "laundry_dry", "address": "laundry", "template": "dry", "text_key": "ticket.laundry_dry"},
-    {"id": "pond_freeze", "address": "pond", "template": "freeze", "text_key": "ticket.pond_freeze"},
-    {"id": "school_snow", "address": "school", "template": "snow", "text_key": "ticket.school_snow"},
-    {"id": "bandstand_fog_in", "address": "bandstand", "template": "fog_in", "text_key": "ticket.bandstand_fog_in"},
-    {"id": "windmill_wind", "address": "windmill", "template": "wind", "text_key": "ticket.windmill_wind"},
-    {"id": "st_swithins_strike", "address": "st_swithins", "template": "strike", "text_key": "ticket.st_swithins_strike"},
-    {"id": "green_rainbow", "address": "green", "template": "rainbow", "text_key": "ticket.green_rainbow"},
-    {"id": "green_live_delivery", "address": "green", "template": "live_delivery", "text_key": "ticket.green_live_delivery"},
-    {"id": "harbour_steps_collection", "address": "harbour_steps", "template": "collection", "text_key": "ticket.harbour_steps_collection"},
-    {"id": "laundry_keep_dry", "address": "laundry", "keep": "keep_dry", "text_key": "ticket.laundry_keep_dry"}
+    {"id": "allotments_soak", "address": "allotments", "template": "soak", "min_cloud": "m", "text_key": "ticket.allotments_soak"},
+    {"id": "laundry_dry", "address": "laundry", "template": "dry", "min_cloud": "m", "text_key": "ticket.laundry_dry"},
+    {"id": "pond_freeze", "address": "pond", "template": "freeze", "min_cloud": "m", "text_key": "ticket.pond_freeze"},
+    {"id": "school_snow", "address": "school", "template": "snow", "min_cloud": "l", "text_key": "ticket.school_snow"},
+    {"id": "bandstand_fog_in", "address": "bandstand", "template": "fog_in", "min_cloud": "m", "text_key": "ticket.bandstand_fog_in"},
+    {"id": "windmill_wind", "address": "windmill", "template": "wind", "min_cloud": "s", "text_key": "ticket.windmill_wind"},
+    {"id": "st_swithins_strike", "address": "st_swithins", "template": "strike", "min_cloud": "s", "text_key": "ticket.st_swithins_strike"},
+    {"id": "green_rainbow", "address": "green", "template": "rainbow", "min_cloud": "m", "text_key": "ticket.green_rainbow"},
+    {"id": "green_live_delivery", "address": "green", "template": "live_delivery", "min_cloud": "s", "text_key": "ticket.green_live_delivery"},
+    {"id": "harbour_steps_collection", "address": "harbour_steps", "template": "collection", "min_cloud": "m", "text_key": "ticket.harbour_steps_collection"},
+    {"id": "laundry_keep_dry", "address": "laundry", "keep": "keep_dry", "min_cloud": "s", "text_key": "ticket.laundry_keep_dry"}
   ],
   "shift": {
     "length_s": 720,

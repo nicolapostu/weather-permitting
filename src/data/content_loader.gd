@@ -856,6 +856,7 @@ static func _load_tickets(file: String, content: Content, errors: Array[ContentE
 					_check_size(entry, "stray_coop", template.stray_coop, content.tuning)
 				_:
 					pass
+		template.needs = _read_needs(entry, content)
 		tickets.templates.append(template)
 	var seen_keeps: Dictionary[String, String] = {}
 	var keep_list: Array = root.items("keeps")
@@ -894,6 +895,8 @@ static func _load_tickets(file: String, content: Content, errors: Array[ContentE
 			entry.add("template", "unknown template id '%s'" % line.template_id)
 		if line.keep_id != "" and not seen_keeps.has(line.keep_id):
 			entry.add("keep", "unknown keep id '%s'" % line.keep_id)
+		line.min_cloud = entry.text("min_cloud")
+		_check_size(entry, "min_cloud", line.min_cloud, content.tuning)
 		line.text_key = entry.text("text_key")
 		_check_key(entry, "text_key", line.text_key, content)
 		tickets.lines.append(line)
@@ -938,6 +941,35 @@ static func _load_tickets(file: String, content: Content, errors: Array[ContentE
 		_check_size(entry, "largest_cloud", rules.largest_cloud, content.tuning)
 		tickets.players.append(rules)
 	content.tickets = tickets
+
+
+## Reads a template's needs: a list of alternatives, each a list of element ids
+## that together can do the template. Unknown element ids are content errors.
+static func _read_needs(entry: Entry, content: Content) -> Array[PackedStringArray]:
+	var out: Array[PackedStringArray] = []
+	var raw: Array = entry.items("needs")
+	for alt_index: int in raw.size():
+		var alt_value: Variant = raw[alt_index]
+		if typeof(alt_value) != TYPE_ARRAY:
+			entry.add("needs[%d]" % alt_index, "expected an array of element ids, got %s" % Entry.type_name(alt_value))
+			continue
+		var alt_raw: Array = alt_value
+		if alt_raw.is_empty():
+			entry.add("needs[%d]" % alt_index, "must name at least one element")
+			continue
+		var elements: PackedStringArray = PackedStringArray()
+		for index: int in alt_raw.size():
+			var value: Variant = alt_raw[index]
+			if typeof(value) != TYPE_STRING:
+				entry.add("needs[%d][%d]" % [alt_index, index], "expected a string, got %s" % Entry.type_name(value))
+				continue
+			var element_id: String = value
+			if content.weather == null or content.weather.element(element_id) == null:
+				entry.add("needs[%d][%d]" % [alt_index, index], "unknown element id '%s'" % element_id)
+				continue
+			elements.append(element_id)
+		out.append(elements)
+	return out
 
 
 static func _load_upgrades(file: String, content: Content, errors: Array[ContentError]) -> void:
