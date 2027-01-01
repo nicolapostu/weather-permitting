@@ -1,0 +1,57 @@
+name: check
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Godot
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="$(cat tools/godot-version.txt)"          # 4.8.stable
+          tag="${version%.stable}-stable"                    # 4.8-stable
+          asset="Godot_v${tag}_linux.x86_64.zip"
+          curl -fsSL -o /tmp/godot.zip \
+            "https://github.com/godotengine/godot-builds/releases/download/${tag}/${asset}"
+          # Check the download against the digest published with the release, when there is one.
+          digest="$(curl -fsSL "https://api.github.com/repos/godotengine/godot-builds/releases/tags/${tag}" \
+            | jq -r --arg a "$asset" '.assets[] | select(.name == $a) | .digest' | sed 's/^sha256://')"
+          if [ -n "$digest" ] && [ "$digest" != "null" ]; then
+            echo "$digest  /tmp/godot.zip" | sha256sum -c -
+          else
+            echo "::warning::no published digest for $asset; the download was not verified"
+          fi
+          unzip -q /tmp/godot.zip -d /tmp/godot
+          mkdir -p "$HOME/.local/bin"
+          install -m 755 "/tmp/godot/Godot_v${tag}_linux.x86_64" "$HOME/.local/bin/godot"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Install a virtual display and software Vulkan
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb mesa-vulkan-drivers
+
+      - name: Check
+        run: bash tools/check.sh
+
+      - name: Render one screenshot
+        run: bash tools/shot.sh res://spikes/look/look_target.tscn reports/look.png
+
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reports
+          path: reports/
+          if-no-files-found: error

@@ -3,9 +3,9 @@
 ## Now
 
 - **Phase:** 0
-- **Next task:** P0.2
+- **Next task:** P0.3
 - **Last green check:** `bash tools/check.sh` printed `check: OK` on 1 January 2027 (Windows, Godot 4.8.stable.official.6b1d9928d)
-- **Waiting on the developer:** `GODOT_BIN` set in your shell (`D:/PATH_Programs/Godot_v4.8-stable_win64_console.exe`), a GitHub repository to push to for P0.2, and the rest of January in docs/YOUR_TASKS.md
+- **Waiting on the developer:** P0.2 is built and committed; it needs a GitHub repository and a push before it can be ticked, since CI has not run yet. Also `GODOT_BIN` set in your shell (`D:/PATH_Programs/Godot_v4.8-stable_win64_console.exe`), and the rest of January in docs/YOUR_TASKS.md
 
 ## How to work this plan
 
