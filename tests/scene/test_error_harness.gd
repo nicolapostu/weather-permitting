@@ -5,7 +5,9 @@ extends GutTest
 ## then asks the real tools/check.sh rule (--scan-log) about that run's log.
 
 const FIXTURE_DIR: String = "res://tests/scene/fixtures/"
-const TMP_DIR: String = "user://test_harness"
+## Under reports/ rather than user://: every project on this machine shares
+## user://, and two check runs at once would overwrite each other's logs.
+const TMP_DIR: String = "res://reports/test_harness"
 
 
 func before_all() -> void:

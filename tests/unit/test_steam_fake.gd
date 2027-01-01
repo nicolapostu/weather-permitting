@@ -2,7 +2,9 @@ extends GutTest
 ## SteamFake: identity and inventory are real now; methods that need
 ## content/wearables.json say so clearly.
 
-const TEST_PATH: String = "user://test_steam_fake.json"
+## Under reports/ rather than user://: every project on this machine shares
+## user://, and two check runs at once would overwrite each other's file.
+const TEST_PATH: String = "res://reports/test_steam_fake.json"
 
 
 func _fresh_fake() -> SteamFake:

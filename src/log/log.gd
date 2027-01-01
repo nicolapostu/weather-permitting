@@ -23,6 +23,9 @@ const KEEP: int = 3
 
 ## Lines below this level are dropped. Tests that change it must put it back.
 static var min_level: Level = Level.DEBUG
+## The folder the files are written to. The game uses DIR; a test may give
+## itself another so that two runs on one machine cannot trip each other.
+static var log_dir: String = DIR
 static var _watcher: ScriptErrorWatcher = null
 static var _script_errors: int = 0
 
@@ -82,18 +85,18 @@ static func reset_script_errors() -> void:
 
 ## Path of the file currently being written.
 static func file_path() -> String:
-	return DIR.path_join(FILE_NAME)
+	return log_dir.path_join(FILE_NAME)
 
 
 ## Path of rotated file index: 0 is the live file, 1..KEEP are the older ones.
 static func rotate_path(index: int) -> String:
 	if index <= 0:
 		return file_path()
-	return DIR.path_join("%s.%d.log" % [FILE_NAME.get_basename(), index])
+	return log_dir.path_join("%s.%d.log" % [FILE_NAME.get_basename(), index])
 
 
 static func _append(line: String) -> void:
-	DirAccess.make_dir_recursive_absolute(DIR)
+	DirAccess.make_dir_recursive_absolute(log_dir)
 	var path: String = file_path()
 	var file: FileAccess = FileAccess.open(path, FileAccess.READ_WRITE)
 	if file == null:

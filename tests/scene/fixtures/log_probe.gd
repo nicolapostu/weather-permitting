@@ -10,6 +10,7 @@ func _cause_script_error() -> void:
 
 
 func _initialize() -> void:
+	Log.log_dir = "res://reports/test_logs/probe"
 	Log.install()
 	Log.reset_script_errors()
 	print("count_reset=", Log.script_error_count())

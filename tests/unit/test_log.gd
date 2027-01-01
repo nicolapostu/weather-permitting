@@ -3,6 +3,19 @@ extends GutTest
 ## No Node, SceneTree, Time, OS, Input or randomness here.
 
 
+func before_all() -> void:
+	# Every project on this machine shares user://, so two check runs at once
+	# would write the same game.log. This suite keeps its own folder, which
+	# reports/.gdignore keeps out of the project's files.
+	Log.log_dir = "res://reports/test_logs/unit"
+	for file_name: String in _game_logs():
+		DirAccess.remove_absolute(Log.log_dir.path_join(file_name))
+
+
+func after_all() -> void:
+	Log.log_dir = Log.DIR
+
+
 func after_each() -> void:
 	Log.min_level = Log.Level.DEBUG
 
@@ -16,7 +29,7 @@ func _last_line(path: String) -> String:
 
 func _game_logs() -> PackedStringArray:
 	var found: PackedStringArray = PackedStringArray()
-	for file_name: String in DirAccess.get_files_at(Log.DIR):
+	for file_name: String in DirAccess.get_files_at(Log.log_dir):
 		if file_name.begins_with("game") and file_name.ends_with(".log"):
 			found.append(file_name)
 	found.sort()
@@ -24,7 +37,11 @@ func _game_logs() -> PackedStringArray:
 
 
 func test_live_file_sits_in_user_logs() -> void:
+	var suite_dir: String = Log.log_dir
+	Log.log_dir = Log.DIR
 	assert_eq(Log.file_path(), "user://logs/game.log")
+	assert_eq(Log.rotate_path(1), "user://logs/game.1.log")
+	Log.log_dir = suite_dir
 
 
 func test_every_level_and_category_is_written() -> void:
