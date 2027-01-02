@@ -23,6 +23,9 @@ const JUMP: StringName = &"jump"
 const FAKE_LOUDNESS: StringName = &"fake_loudness"
 const FAKE_LOUDNESS_DOWN: StringName = &"fake_loudness_down"
 const FAKE_LOUDNESS_UP: StringName = &"fake_loudness_up"
+const PAT: StringName = &"pat"
+const HUM: StringName = &"hum"
+const SETTINGS: StringName = &"settings"
 
 ## Every action this class registers, for clearing input and for tests.
 const ALL: Array[StringName] = [
@@ -30,6 +33,7 @@ const ALL: Array[StringName] = [
 	CAMERA_LEFT, CAMERA_RIGHT, CAMERA_UP, CAMERA_DOWN,
 	UMBRELLA, HOOK, JUMP,
 	FAKE_LOUDNESS, FAKE_LOUDNESS_DOWN, FAKE_LOUDNESS_UP,
+	PAT, HUM, SETTINGS,
 ]
 
 const DEADZONE: float = 0.2
@@ -53,6 +57,9 @@ static func register() -> void:
 	var fake_loudness: Array[InputEvent] = [_key(KEY_F3)]
 	var fake_loudness_down: Array[InputEvent] = [_key(KEY_BRACKETLEFT)]
 	var fake_loudness_up: Array[InputEvent] = [_key(KEY_BRACKETRIGHT)]
+	var pat: Array[InputEvent] = [_key(KEY_F), _button(JOY_BUTTON_Y)]
+	var hum: Array[InputEvent] = [_key(KEY_Q), _button(JOY_BUTTON_B)]
+	var settings: Array[InputEvent] = [_key(KEY_ESCAPE), _button(JOY_BUTTON_START)]
 	_add(MOVE_FORWARD, forward)
 	_add(MOVE_BACK, back)
 	_add(MOVE_LEFT, left)
@@ -68,6 +75,9 @@ static func register() -> void:
 	_add(FAKE_LOUDNESS, fake_loudness)
 	_add(FAKE_LOUDNESS_DOWN, fake_loudness_down)
 	_add(FAKE_LOUDNESS_UP, fake_loudness_up)
+	_add(PAT, pat)
+	_add(HUM, hum)
+	_add(SETTINGS, settings)
 
 
 static func _add(action: StringName, events: Array[InputEvent]) -> void:

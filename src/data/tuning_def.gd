@@ -91,6 +91,9 @@ class Mood:
 	var bump_free_mps: float = 0.0
 	var lightning_in_m: float = 0.0
 	var lightning_gain: float = 0.0
+	## How near a hand must be to a cloud to pat or hum it: the gap from the
+	## hand point to the cloud's surface, in metres (P2.7b).
+	var hands_reach_m: float = 0.0
 
 
 class HearingTuning:

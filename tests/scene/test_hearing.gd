@@ -147,6 +147,27 @@ func _microphone_condition() -> String:
 	return "no_frames"
 
 
+func _audio_server_calls(source: String) -> Array:
+	var calls: Array = []
+	var needle: String = "AudioServer."
+	var index: int = source.find(needle)
+	while index >= 0:
+		var start: int = index + needle.length()
+		var end: int = start
+		while end < source.length():
+			var code: int = source.unicode_at(end)
+			var is_ident: bool = (code >= 48 and code <= 57) or (code >= 65 and code <= 90) or (code >= 97 and code <= 122) or code == 95
+			if not is_ident:
+				break
+			end += 1
+		var call_name: String = source.substr(start, end - start)
+		if call_name != "" and not calls.has(call_name):
+			calls.append(call_name)
+		index = source.find(needle, end)
+	calls.sort()
+	return calls
+
+
 func _gd_files(dir_path: String) -> Array[String]:
 	var out: Array[String] = []
 	var dir: DirAccess = DirAccess.open(dir_path)
@@ -226,12 +247,18 @@ func test_the_only_thing_that_leaves_the_microphone_is_a_level() -> void:
 	public_vars.sort()
 	var frame_readers: Array[String] = []
 	var audio_callers: Array[String] = []
+	var device_activators: Array[String] = []
+	var other_audio_calls: Dictionary[String, Array] = {}
 	for file: String in _gd_files(SRC_ROOT):
 		var source: String = FileAccess.get_file_as_string(file)
 		if source.contains("get_input_frames"):
 			frame_readers.append(file)
+		if source.contains("set_input_device_active"):
+			device_activators.append(file)
 		if source.contains("AudioServer"):
 			audio_callers.append(file)
+			if file != MICROPHONE_SCRIPT:
+				other_audio_calls[file] = _audio_server_calls(source)
 	var silence: PackedVector2Array = PackedVector2Array()
 	silence.resize(256)
 	var silence_db: float = Microphone.level_of(silence)
@@ -246,7 +273,7 @@ func test_the_only_thing_that_leaves_the_microphone_is_a_level() -> void:
 		sine.append(Vector2(sample, sample))
 	var sine_db: float = Microphone.level_of(sine)
 	var silence_text: String = "-INF" if is_inf(silence_db) else "%.2f" % silence_db
-	print("hearing: microphone public methods %s, signals %s, vars %s, exported %s; get_input_frames only in %s, AudioServer only in %s; level_of silence %s, full-scale square %.2f dBFS, half-amplitude sine %.2f dBFS (want -9.03)" % [str(public_methods), str(signal_names), str(public_vars), str(exported), str(frame_readers), str(audio_callers), silence_text, square_db, sine_db])
+	print("hearing: microphone public methods %s, signals %s, vars %s, exported %s; get_input_frames only in %s, set_input_device_active only in %s, AudioServer in %s, other AudioServer calls %s; level_of silence %s, full-scale square %.2f dBFS, half-amplitude sine %.2f dBFS (want -9.03)" % [str(public_methods), str(signal_names), str(public_vars), str(exported), str(frame_readers), str(device_activators), str(audio_callers), str(other_audio_calls), silence_text, square_db, sine_db])
 	assert_true(return_types_ok, "every public method returns void or a float level")
 	assert_true(no_device_names, "no public method names a device or frames")
 	assert_eq(signal_names, ["level", "unavailable"], "only the level and unavailable signals")
@@ -257,8 +284,18 @@ func test_the_only_thing_that_leaves_the_microphone_is_a_level() -> void:
 	assert_true(public_methods.has("open") and public_methods.has("close") and public_methods.has("level_of"), "open, close and level_of are public: %s" % [str(public_methods)])
 	assert_eq(frame_readers.size(), 1, "only one file under src/ reads input frames: %s" % [str(frame_readers)])
 	assert_true(frame_readers.has(MICROPHONE_SCRIPT), "the microphone reads the input frames")
-	assert_eq(audio_callers.size(), 1, "only one file under src/ names AudioServer: %s" % [str(audio_callers)])
-	assert_true(audio_callers.has(MICROPHONE_SCRIPT), "only Microphone calls AudioServer")
+	assert_eq(device_activators.size(), 1, "only one file under src/ activates the input device: %s" % [str(device_activators)])
+	assert_true(device_activators.has(MICROPHONE_SCRIPT), "only Microphone activates the input device")
+	assert_true(audio_callers.has(MICROPHONE_SCRIPT), "the microphone still names AudioServer")
+	var allowed_other_calls: Array[String] = ["get_input_device_list", "set_input_device"]
+	var bad_audio_calls: Array[String] = []
+	for file: String in other_audio_calls.keys():
+		var calls: Array = other_audio_calls[file]
+		for call_name: Variant in calls:
+			var call_text: String = str(call_name)
+			if not allowed_other_calls.has(call_text):
+				bad_audio_calls.append("%s: %s" % [file, call_text])
+	assert_eq(bad_audio_calls.size(), 0, "other files naming AudioServer call only get_input_device_list or set_input_device: %s" % [str(bad_audio_calls)])
 	assert_eq(silence_db, -INF, "digital silence is -INF")
 	assert_almost_eq(square_db, 0.0, 0.01, "a full-scale square wave is about 0 dBFS")
 	assert_almost_eq(sine_db, -9.0309, 0.02, "a half-amplitude sine is about -9.03 dBFS")
@@ -543,3 +580,67 @@ func test_levels_fed_to_hearing_reach_the_tracker() -> void:
 	assert_true(shout_voiced, "the shout is voiced")
 	assert_almost_eq(shout_relative, 14.0, 0.001, "the shout is 14 dB over the baseline")
 	assert_eq(shout_loudness, LoudnessTracker.Loudness.SHOUTING, "14 dB over the baseline is shouting")
+
+
+# 8. P2.7b: the voice carries the byte-rounded level the label classifies.
+func test_a_fake_level_at_the_top_of_the_soft_band_reaches_the_cloud_as_soft_talk() -> void:
+	var mood_tuning: TuningDef.Mood = _tuning.mood
+	var hearing: Hearing = _make_hearing(true)
+	_world.add_child(hearing)
+	hearing.global_position = Vector3.ZERO
+	var speaker: Node3D = Node3D.new()
+	_world.add_child(speaker)
+	speaker.global_position = Vector3(5.0, 0.0, 0.0)
+	hearing.speaker = speaker
+	var cloud: CloudBody = _make_cloud("m", "drizzle", Vector3.ZERO)
+	var weather: Weather = _make_weather(cloud)
+	hearing.fake_enabled = true
+	hearing.fake_db = -3.9
+	var label: Label = _debug_label_of(hearing)
+	var label_text: String = label.text if label != null else ""
+	var word: String = _loudness_word(hearing.loudness())
+	var heard: float = hearing.heard_db()
+	var encoded_db: float = LoudnessTracker.decode_db(LoudnessTracker.encode_db(heard))
+	var voices: Array[CloudModel.Voice] = []
+	var events: Array[CloudModel.Event] = []
+	hearing.mood_inputs(cloud, voices, events)
+	var voice_db: float = voices[0].relative_db if voices.size() > 0 else NAN
+	var start_mood: float = 50.0
+	cloud.model.mood = start_mood
+	_step_mood(weather, 1.0)
+	var after: float = cloud.model.mood
+	print("hearing: fake -3.90 dB at 5 m: heard %.2f dB, label '%s' (%s), voice %.2f dB (want encoded %.2f dB); mood %.2f -> %.2f (want soft %.2f/s -> %.2f)" % [heard, label_text, word, voice_db, encoded_db, start_mood, after, mood_tuning.soft_loss_s, start_mood - mood_tuning.soft_loss_s])
+	assert_true(heard > -4.0 and heard < -3.75, "the fake level sits in (-4.0, -3.75) dB before encoding")
+	assert_eq(word, "soft", "the label classifies the encoded level as soft")
+	assert_true(label_text.contains(_content.text("hearing.loudness.soft")), "the debug label says soft")
+	assert_eq(voices.size(), 1, "mood_inputs adds one voice")
+	assert_almost_eq(voice_db, encoded_db, 0.0001, "the voice carries the encoded level the label classifies")
+	assert_almost_eq(after, start_mood - mood_tuning.soft_loss_s, 0.001, "the cloud hears soft talk and loses soft_loss_s")
+
+
+# 9. P2.7b: the notice is deferred, so a listener connected right after
+# add_child hears it once, and a second open() adds none.
+func test_a_notice_connected_after_add_child_hears_the_no_microphone_notice_once() -> void:
+	var condition: String = _microphone_condition()
+	var settle_ticks: int = 10
+	if condition == "no_frames":
+		settle_ticks = int(round(_tuning.hearing.input_start_timeout_s * float(TICKS_PER_SECOND))) + 30
+	var hearing: Hearing = Hearing.new()
+	hearing.configure(_content)
+	_world.add_child(hearing)
+	hearing.notice.connect(_on_notice)
+	await _settle(settle_ticks)
+	var after_connect_count: int = _notices.size()
+	var first_key: String = str(_notices[0]) if _notices.size() > 0 else ""
+	var microphone: Microphone = hearing._microphone
+	var had_microphone: bool = microphone != null
+	if microphone != null:
+		microphone.open()
+	await _settle(settle_ticks)
+	var after_second_open_count: int = _notices.size()
+	var has_mic: bool = hearing.has_microphone
+	print("hearing: notice connected after add_child, microphone condition %s, %d frame(s): %d notice(s) (%s); after a second open() %d notice(s); has_microphone %s; microphone child %s" % [condition, settle_ticks, after_connect_count, first_key, after_second_open_count, str(has_mic), str(had_microphone)])
+	assert_true(had_microphone, "the hearing node has a microphone child")
+	assert_eq(after_connect_count, 1, "the deferred notice reaches a listener connected after add_child")
+	assert_eq(first_key, "hearing.notice.no_microphone", "the notice carries the key")
+	assert_eq(after_second_open_count, 1, "a second open() adds no second notice")

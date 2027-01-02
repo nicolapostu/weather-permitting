@@ -554,6 +554,7 @@ static func _load_tuning(file: String, content: Content, errors: Array[ContentEr
 		mood.bump_free_mps = mood_entry.non_negative("bump_free_mps")
 		mood.lightning_in_m = mood_entry.positive("lightning_in_m")
 		mood.lightning_gain = mood_entry.positive("lightning_gain")
+		mood.hands_reach_m = mood_entry.positive("hands_reach_m")
 		if mood_entry.ok("shout_in_m") and mood_entry.ok("shout_fade_m") and mood.shout_fade_m < mood.shout_in_m:
 			mood_entry.add("shout_fade_m", "must not be nearer than shout_in_m")
 		tuning.mood = mood

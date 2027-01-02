@@ -159,3 +159,13 @@ hearing.loudness.unvoiced,unvoiced
 hearing.loudness.normal,normal
 hearing.loudness.soft,soft
 hearing.loudness.shouting,shouting
+settings.title,Settings
+settings.row.device,Input device
+settings.row.sensitivity,Sensitivity
+settings.row.listen,Clouds listen to voices
+settings.value.on,On
+settings.value.off,Off
+settings.device.default,System default
+settings.meter.level,Live level
+settings.meter.shout,Shouting line
+settings.meter.soft,Soft talk
