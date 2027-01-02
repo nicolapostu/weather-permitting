@@ -3,10 +3,18 @@ extends Node
 ## Entry point. Chooses a run mode from the arguments after "--".
 ## P2.8a: with no --smoke it starts the shift scene (the loop). --shift-seed=<n>
 ## picks the run seed; the default is 2027.
+## P2.8c: --selftest=shift plays the first shift from board to results through
+## the in-build self-test (src/selftest/shift_selftest.gd) and exits 0 on
+## success or 1 on failure. --selftest-folder=<absolute path> is where its
+## save and settings land; the self-test refuses res://, user:// and relative
+## paths so it can never write into the shared user:// folder.
 
 const SHIFT_SCENE: String = "res://src/game/shift.tscn"
 const SHIFT_SEED_ARG: String = "--shift-seed="
 const DEFAULT_SHIFT_SEED: int = 2027
+const SELFTEST_ARG: String = "--selftest="
+const SELFTEST_FOLDER_ARG: String = "--selftest-folder="
+const SELFTEST_SHIFT: String = "shift"
 
 
 func _ready() -> void:
@@ -36,7 +44,11 @@ func _ready() -> void:
 	if _has_flag("--smoke"):
 		get_tree().quit(0)
 		return
-	var seed_value: int = parse_shift_seed(OS.get_cmdline_user_args())
+	var args: PackedStringArray = OS.get_cmdline_user_args()
+	var seed_value: int = parse_shift_seed(args)
+	if has_selftest(args):
+		await _run_selftest(parse_selftest(args), args, loaded.content, seed_value)
+		return
 	var scene: ShiftScene = build_shift(loaded.content, seed_value)
 	if scene == null:
 		push_error("boot: the shift scene could not be built")
@@ -61,6 +73,69 @@ static func parse_shift_seed(args: PackedStringArray) -> int:
 		if parsed >= 0:
 			value = parsed
 	return value
+
+
+## True when any argument after "--" asks for a self-test.
+static func has_selftest(args: PackedStringArray) -> bool:
+	for raw: String in args:
+		if raw.begins_with(SELFTEST_ARG):
+			return true
+	return false
+
+
+## The self-test name from --selftest=<name> after "--", the last one winning.
+## Empty when none was given or the name was left empty.
+static func parse_selftest(args: PackedStringArray) -> String:
+	var value: String = ""
+	for raw: String in args:
+		if raw.begins_with(SELFTEST_ARG):
+			value = raw.trim_prefix(SELFTEST_ARG)
+	return value
+
+
+## The folder from --selftest-folder=<absolute path> after "--", the last one
+## winning. Empty when missing, relative, or inside res:// or user://: the
+## self-test must never write a save or settings into the shared user:// folder.
+static func parse_selftest_folder(args: PackedStringArray) -> String:
+	var value: String = ""
+	for raw: String in args:
+		if raw.begins_with(SELFTEST_FOLDER_ARG):
+			value = raw.trim_prefix(SELFTEST_FOLDER_ARG)
+	if value == "":
+		return ""
+	if value.begins_with("res://") or value.begins_with("user://"):
+		return ""
+	if not value.is_absolute_path():
+		return ""
+	return value
+
+
+## Runs the self-test named by --selftest= and quits with its exit code: 0 on
+## success, 1 on failure. The shift scene is built for the given seed and the
+## absolute folder; its settings folder is the folder's settings subfolder.
+func _run_selftest(mode: String, args: PackedStringArray, content: Content, seed_value: int) -> void:
+	if mode != SELFTEST_SHIFT:
+		print("selftest: FAILED unknown selftest '%s'" % mode)
+		get_tree().quit(1)
+		return
+	var folder: String = parse_selftest_folder(args)
+	if folder == "":
+		print("selftest: FAILED --selftest-folder=<absolute path> is required and must not be under res:// or user://")
+		get_tree().quit(1)
+		return
+	var scene: ShiftScene = build_shift(content, seed_value, folder)
+	if scene == null:
+		print("selftest: FAILED the shift scene could not be built")
+		get_tree().quit(1)
+		return
+	scene.settings_folder = folder.path_join(ShiftSelfTest.SETTINGS_SUBFOLDER)
+	add_child(scene)
+	var selftest: ShiftSelfTest = ShiftSelfTest.new()
+	selftest.scene = scene
+	selftest.folder = folder
+	add_child(selftest)
+	var ok: bool = await selftest.run()
+	get_tree().quit(0 if ok else 1)
 
 
 ## Builds the shift scene for the given content, run seed and save folder
