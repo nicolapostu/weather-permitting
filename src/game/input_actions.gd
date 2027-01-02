@@ -35,6 +35,10 @@ const MOOR: StringName = &"moor"
 const DROP: StringName = &"drop"
 const BREW: StringName = &"brew"
 const CONFIRM: StringName = &"confirm"
+## P2.9: the developer tools. TUNING_PANEL opens the tuning panel (F1) and
+## PERF_OVERLAY the performance overlay (F2).
+const TUNING_PANEL: StringName = &"tuning_panel"
+const PERF_OVERLAY: StringName = &"perf_overlay"
 
 ## Every action this class registers, for clearing input and for tests.
 const ALL: Array[StringName] = [
@@ -44,6 +48,7 @@ const ALL: Array[StringName] = [
 	FAKE_LOUDNESS, FAKE_LOUDNESS_DOWN, FAKE_LOUDNESS_UP,
 	PAT, HUM, SETTINGS,
 	MOOR, DROP, BREW, CONFIRM,
+	TUNING_PANEL, PERF_OVERLAY,
 ]
 
 const DEADZONE: float = 0.2
@@ -74,6 +79,8 @@ static func register() -> void:
 	var drop: Array[InputEvent] = [_key(KEY_G), _button(JOY_BUTTON_DPAD_DOWN)]
 	var brew: Array[InputEvent] = [_key(KEY_B), _button(JOY_BUTTON_DPAD_UP)]
 	var confirm: Array[InputEvent] = [_key(KEY_ENTER), _key(KEY_KP_ENTER), _button(JOY_BUTTON_A)]
+	var tuning_panel: Array[InputEvent] = [_key(KEY_F1), _button(JOY_BUTTON_BACK)]
+	var perf_overlay: Array[InputEvent] = [_key(KEY_F2), _button(JOY_BUTTON_LEFT_STICK)]
 	_add(MOVE_FORWARD, forward)
 	_add(MOVE_BACK, back)
 	_add(MOVE_LEFT, left)
@@ -96,6 +103,8 @@ static func register() -> void:
 	_add(DROP, drop)
 	_add(BREW, brew)
 	_add(CONFIRM, confirm)
+	_add(TUNING_PANEL, tuning_panel)
+	_add(PERF_OVERLAY, perf_overlay)
 
 
 static func _add(action: StringName, events: Array[InputEvent]) -> void:

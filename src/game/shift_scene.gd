@@ -81,6 +81,9 @@ var hearing: Hearing = null
 var hands: Hands = null
 var mood_ring: MoodRing = null
 var settings_panel: SettingsPanel = null
+## The tuning panel boot adds in the normal run (P2.9), or null. While it is
+## open the player's controls are locked, like under any other menu.
+var tuning_panel: TuningPanel = null
 ## The second shift's stray thundercloud while it is in the world, else null.
 var stray: StrayCloud = null
 var run_seed: int = DEFAULT_RUN_SEED
@@ -503,13 +506,20 @@ func _settings_open() -> bool:
 	return settings_panel != null and settings_panel.is_open()
 
 
+## True while the tuning panel is open (P2.9). Boot sets it in the normal run;
+## the self-test run and a scene built on its own have none.
+func _tuning_open() -> bool:
+	return tuning_panel != null and tuning_panel.is_open()
+
+
 ## The one rule for the player's controls: the body ignores move, run, jump,
-## hook and the umbrella while the settings panel is open, the brew menu is
-## open, or the results are showing; otherwise the body has control back.
+## hook and the umbrella while the settings panel is open, the tuning panel is
+## open, the brew menu is open, or the results are showing; otherwise the body
+## has control back.
 func _sync_controls_lock() -> void:
 	if player == null or shift == null:
 		return
-	var locked: bool = _settings_open() or _brew_open or shift.phase == ShiftModel.Phase.RESULTS
+	var locked: bool = _settings_open() or _tuning_open() or _brew_open or shift.phase == ShiftModel.Phase.RESULTS
 	if player.are_controls_locked() != locked:
 		player.set_controls_locked(locked)
 

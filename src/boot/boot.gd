@@ -8,6 +8,8 @@ extends Node
 ## success or 1 on failure. --selftest-folder=<absolute path> is where its
 ## save and settings land; the self-test refuses res://, user:// and relative
 ## paths so it can never write into the shared user:// folder.
+## P2.9: the normal run also carries the tuning panel (F1) and the performance
+## overlay (F2); the self-test run leaves them out.
 
 const SHIFT_SCENE: String = "res://src/game/shift.tscn"
 const SHIFT_SEED_ARG: String = "--shift-seed="
@@ -56,6 +58,14 @@ func _ready() -> void:
 			get_tree().quit(1)
 		return
 	add_child(scene)
+	# P2.9: F1 tuning panel and F2 performance overlay, once, after content.
+	# The self-test path above leaves them out, so the exported self-test stays
+	# the build that was verified.
+	var tuning_panel: TuningPanel = TuningPanel.new()
+	tuning_panel.configure(loaded.content)
+	scene.tuning_panel = tuning_panel
+	add_child(tuning_panel)
+	add_child(PerfOverlay.new())
 
 
 ## The run seed from --shift-seed=<n> in the arguments after "--". A whole

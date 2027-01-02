@@ -354,7 +354,8 @@ func physics_tick(delta: float) -> void:
 
 ## One whole weather step at tick step_count: drizzle, going-off rain, breeze
 ## and player rain act on the ground, the grid steps at tick, the live cells
-## still live are handed to the view, and the step count goes up by one.
+## still live are handed to the view, and the step count goes up by one. The
+## grid step's cost is reported to the performance overlay (P2.9).
 func run_step() -> void:
 	if not is_configured():
 		return
@@ -390,7 +391,10 @@ func run_step() -> void:
 			var breeze_cells: PackedInt32Array = cells_under(cloud.global_position, size_def.drizzle_radius_m)
 			for cell: int in breeze_cells:
 				reactions.apply(grid, cell, BREEZE, 0, tick)
+	# P2.9: the cost of the step goes to the performance overlay (F2).
+	var started_usec: int = Time.get_ticks_usec()
 	grid.step(tick)
+	PerfOverlay.report_ground_step_usec(Time.get_ticks_usec() - started_usec)
 	var still_live: PackedInt32Array = PackedInt32Array()
 	for cell: int in _live_cells:
 		if reactions.is_live(cell, tick):
