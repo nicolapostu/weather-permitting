@@ -406,7 +406,7 @@ func test_imported_strings_answer_every_key() -> void:
 			if imported.get_message(key) != _content.strings[key]:
 				wrong.append(key)
 	assert_eq(wrong.size(), 0, "keys the imported translation answers differently: %s" % str(wrong))
-	assert_eq(_content.strings.size(), 170)
+	assert_eq(_content.strings.size(), 202)
 
 
 func test_content_loads_from_the_imported_strings() -> void:
@@ -422,9 +422,13 @@ func test_content_loads_from_the_imported_strings() -> void:
 
 
 func test_strings_table() -> void:
-	assert_eq(_content.strings.size(), 170)
+	assert_eq(_content.strings.size(), 202)
 	assert_eq(_content.text("permit.sun.name"), "Sun")
 	assert_eq(_content.text("blend.ball_lightning.quirk"), "Follows the loudest player")
 	assert_eq(_content.text("upgrade.cold_store.does"), "keeps 1, 2, 3 finished clouds for the next shift")
 	assert_eq(_content.text("template.live_delivery.name"), "Live delivery")
+	assert_eq(_content.text("shift.board.ready_hint"), "Stand at the gate and press Confirm to start the shift.")
+	assert_eq(_content.text("shift.hud.clock"), "Time left %d:%02d")
+	assert_eq(_content.text("shift.results.total"), "Total: %d bob")
+	assert_eq(_content.text("shift.results.echo_title"), "The Mizzling Echo")
 	assert_eq(_content.text("no.such.key"), "")

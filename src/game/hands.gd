@@ -38,12 +38,18 @@ func _ready() -> void:
 
 ## The mood source protocol: for a cloud within reach, appends one pat event
 ## while PAT is held and one hum event while HUM is held. Appends no voices.
+## A player whose controls are locked adds nothing.
 func mood_inputs(cloud: CloudBody, out_voices: Array[CloudModel.Voice], out_events: Array[CloudModel.Event]) -> void:
 	if out_voices == null or out_events == null:
 		return
 	if cloud == null:
 		return
 	if not _within_reach(cloud):
+		return
+	# P2.8a: the scene locks the player's controls while a menu is open (the
+	# settings panel, the brew menu, the results). A locked player's hands add
+	# nothing, like a cloud out of reach.
+	if player.are_controls_locked():
 		return
 	if Input.is_action_pressed(InputActions.PAT):
 		out_events.append(CloudModel.Event.pat())

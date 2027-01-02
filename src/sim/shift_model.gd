@@ -184,6 +184,12 @@ var _content: Content = null
 var _rng: RandomNumberGenerator = null
 var _player_count: int = 0
 var _owned_permits: Array[String] = []
+## P2.8a ruling 2: pinned_lines[i] names the written line for arrival batch i.
+## Empty or unknown entries draw at random, as they always did.
+var _pinned_lines: Array[String] = []
+## P2.8a fix: a non-empty only_addresses keeps random draws (pinned lines are
+## exempt) to written lines at those addresses; empty allows every address.
+var _only_addresses: Array[String] = []
 var _book: TicketBook = null
 var _rules: TicketDefs.PlayerRules = null
 var _shift: TicketDefs.Shift = null
@@ -210,7 +216,7 @@ var _seq: int = 0
 var _results: Results = null
 
 
-func _init(content: Content, rng: RandomNumberGenerator, player_count: int, owned_permits: Array[String]) -> void:
+func _init(content: Content, rng: RandomNumberGenerator, player_count: int, owned_permits: Array[String], pinned_lines: Array[String] = [], only_addresses: Array[String] = []) -> void:
 	assert(content != null, "ShiftModel needs Content")
 	assert(content.tickets != null, "ShiftModel needs tickets content")
 	assert(rng != null, "ShiftModel needs a seeded RandomNumberGenerator")
@@ -218,6 +224,8 @@ func _init(content: Content, rng: RandomNumberGenerator, player_count: int, owne
 	_rng = rng
 	_player_count = player_count
 	_owned_permits = owned_permits.duplicate()
+	_pinned_lines = pinned_lines.duplicate()
+	_only_addresses = only_addresses.duplicate()
 	_book = TicketBook.new(content)
 	_rules = content.tickets.rules_for(player_count)
 	assert(_rules != null, "no ticket rules for %d players" % player_count)
@@ -401,7 +409,11 @@ func _draw_batch(batch_index: int, arrived_at: float) -> int:
 		wanted = _batch_sizes[batch_index]
 	var drawn: int = 0
 	for _slot: int in wanted:
-		var ticket: TicketBook.Ticket = TicketBook.draw_ticket(_rng, _content, _owned_permits, _player_count, tickets)
+		var ticket: TicketBook.Ticket = null
+		if batch_index < _pinned_lines.size():
+			ticket = _pinned_ticket(_pinned_lines[batch_index])
+		if ticket == null:
+			ticket = TicketBook.draw_ticket(_rng, _content, _owned_permits, _player_count, tickets, _only_addresses)
 		if ticket == null:
 			break
 		tickets.append(ticket)
@@ -412,6 +424,18 @@ func _draw_batch(batch_index: int, arrived_at: float) -> int:
 		_cause_cloud.append(-1)
 		drawn += 1
 	return drawn
+
+
+## The ticket for one pinned line id, or null when the id is empty or names
+## no written line (the batch then draws at random). The model trusts content
+## pinned by the caller: a repeated pin is not filtered against the board.
+func _pinned_ticket(line_id: String) -> TicketBook.Ticket:
+	if line_id == "":
+		return null
+	for line: TicketLineDef in _content.tickets.lines:
+		if line.id == line_id:
+			return TicketBook.make_ticket(_rng, _content, line, _player_count)
+	return null
 
 
 func _note_cause(index: int, t: float, kind: String, cloud_index: int) -> void:

@@ -28,19 +28,21 @@ const ROLL_Z_AMP_M: float = 0.35
 const ROLL_Z_FREQ: float = 0.17
 const ROLL_Z_PHASE: float = 1.0
 
-## The five slice plots, in hill order from the top, in one column beside the
-## street: Depot, Allotments, Laundry, Bandstand, Pond. Each is 9 wide by 5
-## deep. Plot k in PLOT_ORDER starts at row PLOT_FIRST_Z + k * PLOT_STEP_Z,
-## rows 14, 22, 30, 38 and 46: 5 rows of plot and PLOT_GAP rows of plain
-## ground between one plot and the next. Three is the widest gap a flooded
+## The six plots, in hill order from the top, in one column beside the
+## street: Windmill, Depot, Allotments, Laundry, Bandstand, Pond. P2.8a ruling
+## 1 prepends the Windmill above the Depot and moves PLOT_FIRST_Z to row 6 so
+## every other plot keeps its rows. Each is 9 wide by 5 deep. Plot k in
+## PLOT_ORDER starts at row PLOT_FIRST_Z + k * PLOT_STEP_Z, rows 6, 14, 22,
+## 30, 38 and 46: 5 rows of plot and PLOT_GAP rows of plain ground between one
+## plot and the next. Three is the widest gap a flooded
 ## plot crosses in the real GroundGrid: a plot holds 45 * 255, each dry cell
 ## on the way keeps up to the 120 puddle line, and a 6-cell gap soaks up the
 ## whole pulse before it reaches the next plot (P2.1 runoff test).
-const PLOT_ORDER: Array[String] = ["depot", "allotments", "laundry", "bandstand", "pond"]
+const PLOT_ORDER: Array[String] = ["windmill", "depot", "allotments", "laundry", "bandstand", "pond"]
 const PLOT_WIDTH: int = 9
 const PLOT_DEPTH: int = 5
 const PLOT_X: int = 36
-const PLOT_FIRST_Z: int = 14
+const PLOT_FIRST_Z: int = 6
 const PLOT_GAP: int = 3
 const PLOT_STEP_Z: int = PLOT_DEPTH + PLOT_GAP
 
@@ -63,6 +65,7 @@ const COLOUR_GRASS_A: Color = Color("9ebf7a")
 const COLOUR_GRASS_B: Color = Color("8bb06c")
 const COLOUR_STREET: Color = Color("d9c7a3")
 const PLOT_COLOURS: Dictionary[String, Color] = {
+	"windmill": Color("d8c9a3"),
 	"depot": Color("b3a58c"),
 	"allotments": Color("8a6244"),
 	"laundry": Color("d9cfb8"),
@@ -170,7 +173,7 @@ func cell_to_world(cell: int) -> Vector3:
 
 
 ## The 45 cells of a plot (9 wide by 5 deep), in index order, or empty for an
-## id that is not one of the five plots.
+## id that is not one of the six plots.
 func plot_cells(address_id: String) -> PackedInt32Array:
 	var cells: PackedInt32Array = PackedInt32Array()
 	var top: int = _plot_top(address_id)
@@ -192,7 +195,7 @@ func plot_center(address_id: String) -> Vector3:
 	return Vector3(x, height_at(x, z), z)
 
 
-## Top row (cz) of a plot, or -1 for an id that is not one of the five.
+## Top row (cz) of a plot, or -1 for an id that is not one of the six.
 func _plot_top(address_id: String) -> int:
 	var index: int = PLOT_ORDER.find(address_id)
 	if index < 0:

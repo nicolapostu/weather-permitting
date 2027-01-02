@@ -31,6 +31,9 @@ const TEXT_LOUDNESS_NORMAL: String = "hearing.loudness.normal"
 const TEXT_LOUDNESS_SOFT: String = "hearing.loudness.soft"
 const TEXT_LOUDNESS_SHOUTING: String = "hearing.loudness.shouting"
 const DEBUG_KEY_STEP_DB: float = 1.0
+## The debug fake label's font size: every label the player can see is at
+## least this big (P2.8a layout rule, 20 px).
+const DEBUG_LABEL_FONT_SIZE: int = 20
 
 ## Whose position the voice comes from. Null means this node's own position.
 var speaker: Node3D = null
@@ -64,6 +67,8 @@ var _floor_levels: Array[float] = []
 var _notice_emitted: bool = false
 var _debug_layer: CanvasLayer = null
 var _debug_label: Label = null
+var _debug_label_position: Vector2 = Vector2(16.0, 16.0)
+var _debug_layer_number: int = 1
 
 
 ## Uses the content this node reads its tuning and strings from.
@@ -72,6 +77,18 @@ func configure(content: Content) -> void:
 		_content = content
 		if content.tuning != null and content.tuning.hearing != null:
 			shout_db = content.tuning.hearing.shout_db
+
+
+## Where the debug fake label sits and the CanvasLayer layer it is on. A scene
+## keeps it clear of its own panels with this. Call it before or after the node
+## enters the tree: an existing layer and label are moved to match.
+func set_debug_label_layout(at: Vector2, layer_number: int) -> void:
+	_debug_label_position = at
+	_debug_layer_number = layer_number
+	if _debug_layer != null:
+		_debug_layer.layer = _debug_layer_number
+	if _debug_label != null:
+		_debug_label.position = _debug_label_position
 
 
 func _ready() -> void:
@@ -228,9 +245,11 @@ func _emit_notice_deferred(key: StringName) -> void:
 
 func _create_debug_label() -> void:
 	_debug_layer = CanvasLayer.new()
+	_debug_layer.layer = _debug_layer_number
 	add_child(_debug_layer)
 	_debug_label = Label.new()
-	_debug_label.position = Vector2(16.0, 16.0)
+	_debug_label.position = _debug_label_position
+	_debug_label.add_theme_font_size_override("font_size", DEBUG_LABEL_FONT_SIZE)
 	_debug_label.visible = false
 	_debug_layer.add_child(_debug_label)
 

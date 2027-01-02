@@ -169,3 +169,35 @@ settings.device.default,System default
 settings.meter.level,Live level
 settings.meter.shout,Shouting line
 settings.meter.soft,Soft talk
+cloud.size.s.name,Small
+cloud.size.m.name,Medium
+cloud.size.l.name,Large
+shift.board.title,Tickets on the board
+shift.board.ticket,%s: %s (%s)
+shift.board.ready_hint,Stand at the gate and press Confirm to start the shift.
+shift.hud.clock,Time left %d:%02d
+shift.hud.ticket_line,%s: %s
+shift.hud.done,done
+shift.hud.quality,%d%%
+shift.hud.brew_hint,Press Brew to make a cloud.
+shift.hud.moor_hint,Press Moor to tie your cloud to the bollard.
+shift.event.started,The shift has started.
+shift.event.tickets,New tickets arrived: %d.
+shift.event.bell_warning,The church bell warns: one minute left.
+shift.event.bell,The closing bell rings: the shift is over.
+shift.event.finished,Ticket finished: %s
+shift.event.keep_broken,Promise broken at %s: %s
+shift.brew.title,Brew a cloud
+shift.brew.element,Element: %s
+shift.brew.size,Size: %s
+shift.brew.hint,Up and Down choose the element. Left and Right choose the size. Confirm brews it. Brew closes.
+shift.results.title,Results
+shift.results.ticket_line,"%s: pay %d bob, tip %d bob"
+shift.results.fine_line,"%s: %s at %s, %d bob"
+shift.results.pay_total,Pay: %d bob
+shift.results.tip_total,Tips: %d bob
+shift.results.fine_total,Fines: %d bob
+shift.results.overhead,Overhead (already included): %d bob
+shift.results.total,Total: %d bob
+shift.results.echo_title,The Mizzling Echo
+shift.results.again_hint,Press Confirm to go again.

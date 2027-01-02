@@ -26,6 +26,9 @@ var toggle: bool = false
 var tuning: TuningDef = null
 
 var _was_pressed: bool = false
+## P2.8a: while the body's controls are locked the umbrella action is ignored
+## and is_open keeps its state.
+var _controls_locked: bool = false
 var _shaft: MeshInstance3D = null
 var _canopy: MeshInstance3D = null
 
@@ -54,13 +57,20 @@ func keeps_off() -> bool:
 	return is_open
 
 
+## Locks or unlocks the umbrella action (P2.8a ruling 4). While locked,
+## is_open keeps its state: the canopy neither opens, closes nor toggles.
+func set_controls_locked(locked: bool) -> void:
+	_controls_locked = locked
+
+
 func _physics_process(_delta: float) -> void:
 	var pressed: bool = Input.is_action_pressed(InputActions.UMBRELLA)
-	if toggle:
-		if pressed and not _was_pressed:
-			is_open = not is_open
-	else:
-		is_open = pressed
+	if not _controls_locked:
+		if toggle:
+			if pressed and not _was_pressed:
+				is_open = not is_open
+		else:
+			is_open = pressed
 	_was_pressed = pressed
 	_update_canopy()
 

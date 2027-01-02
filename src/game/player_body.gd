@@ -36,6 +36,14 @@ var _held_sizes: Dictionary[int, String] = {}
 var _mass_error_logged: bool = false
 ## The Umbrella child of the player scene, or null when there is none.
 var _umbrella: Umbrella = null
+## P2.8a: while locked the body ignores move, run, jump, hook and the umbrella
+## action (the open umbrella keeps its state); rope pulls, sitting and the wind
+## still move it, and the camera still orbits.
+var _controls_locked: bool = false
+## P2.8a fix (L2): set by consume_jump() when the scene swallows a JUMP press
+## that is the same joypad A press as a CONFIRM that acted. Cleared on the next
+## physics tick whether or not that tick had a JUMP press.
+var _jump_consumed: bool = false
 
 
 func _ready() -> void:
@@ -88,6 +96,31 @@ func sit_down(seconds: float) -> void:
 ## True while the body is sitting on the floor.
 func is_sitting() -> bool:
 	return _sit_left_s > 0.0
+
+
+## Locks or unlocks the body's own actions (P2.8a ruling 4: the brew menu and
+## the results). Locked: move, run, jump and hook are ignored and the umbrella
+## action leaves the open state as it is. Rope pulls, sitting, the wind and a
+## camera orbit still work.
+func set_controls_locked(locked: bool) -> void:
+	_controls_locked = locked
+	if _umbrella == null:
+		_umbrella = get_node_or_null("Umbrella") as Umbrella
+	if _umbrella != null:
+		_umbrella.set_controls_locked(locked)
+
+
+## True while the body's own actions are locked.
+func are_controls_locked() -> bool:
+	return _controls_locked
+
+
+## Swallows the next physics tick's JUMP press (P2.8a fix L2): the scene calls
+## this before the body's physics runs when a CONFIRM press acts, because
+## JOY_BUTTON_A is both JUMP and CONFIRM. A press the scene did not consume
+## jumps as usual.
+func consume_jump() -> void:
+	_jump_consumed = true
 
 
 ## The rope contract (ARCHITECTURE 5): the rope calls this every physics tick
@@ -161,6 +194,8 @@ func _grip_mps2(grounded: bool) -> float:
 
 
 func _wanted_velocity() -> Vector3:
+	if _controls_locked:
+		return Vector3.ZERO
 	var input: Vector2 = Input.get_vector(
 		InputActions.MOVE_LEFT, InputActions.MOVE_RIGHT,
 		InputActions.MOVE_FORWARD, InputActions.MOVE_BACK)
@@ -201,7 +236,11 @@ func _physics_process(delta: float) -> void:
 	var vertical: float = velocity.y + (pull_n.y / mass_kg - GRAVITY_MPS2) * delta
 	if grounded and vertical < 0.0:
 		vertical = 0.0
-	if grounded and not sitting and Input.is_action_just_pressed(InputActions.JUMP):
+	var jump_just_pressed: bool = Input.is_action_just_pressed(InputActions.JUMP)
+	if _jump_consumed:
+		_jump_consumed = false
+		jump_just_pressed = false
+	if grounded and not sitting and not _controls_locked and jump_just_pressed:
 		vertical = tuning.player.jump_mps
 	# The open umbrella slows a fall whatever gravity and a rope's pull do. The
 	# cap is on the velocity the move uses, so every tick of the fall obeys it.
@@ -209,7 +248,7 @@ func _physics_process(delta: float) -> void:
 		vertical = maxf(vertical, -tuning.umbrella.fall_speed_mps)
 	velocity = Vector3(flat.x, vertical, flat.z)
 	move_and_slide()
-	if not sitting and Input.is_action_just_pressed(InputActions.HOOK):
+	if not sitting and not _controls_locked and Input.is_action_just_pressed(InputActions.HOOK):
 		_hook_nearest()
 
 

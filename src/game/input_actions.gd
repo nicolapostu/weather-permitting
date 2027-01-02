@@ -26,6 +26,15 @@ const FAKE_LOUDNESS_UP: StringName = &"fake_loudness_up"
 const PAT: StringName = &"pat"
 const HUM: StringName = &"hum"
 const SETTINGS: StringName = &"settings"
+## P2.8a: the loop actions. MOOR ties the held ropes to the nearest bollard in
+## reach, DROP lets them go, BREW opens or closes the brew menu, and CONFIRM
+## readies up at the gate, brews in the menu and goes again on the results.
+## CONFIRM shares JOY_BUTTON_A with JUMP on purpose; it acts only at the gate,
+## in the brew menu and on the results.
+const MOOR: StringName = &"moor"
+const DROP: StringName = &"drop"
+const BREW: StringName = &"brew"
+const CONFIRM: StringName = &"confirm"
 
 ## Every action this class registers, for clearing input and for tests.
 const ALL: Array[StringName] = [
@@ -34,6 +43,7 @@ const ALL: Array[StringName] = [
 	UMBRELLA, HOOK, JUMP,
 	FAKE_LOUDNESS, FAKE_LOUDNESS_DOWN, FAKE_LOUDNESS_UP,
 	PAT, HUM, SETTINGS,
+	MOOR, DROP, BREW, CONFIRM,
 ]
 
 const DEADZONE: float = 0.2
@@ -60,6 +70,10 @@ static func register() -> void:
 	var pat: Array[InputEvent] = [_key(KEY_F), _button(JOY_BUTTON_Y)]
 	var hum: Array[InputEvent] = [_key(KEY_Q), _button(JOY_BUTTON_B)]
 	var settings: Array[InputEvent] = [_key(KEY_ESCAPE), _button(JOY_BUTTON_START)]
+	var moor: Array[InputEvent] = [_key(KEY_R), _button(JOY_BUTTON_RIGHT_STICK)]
+	var drop: Array[InputEvent] = [_key(KEY_G), _button(JOY_BUTTON_DPAD_DOWN)]
+	var brew: Array[InputEvent] = [_key(KEY_B), _button(JOY_BUTTON_DPAD_UP)]
+	var confirm: Array[InputEvent] = [_key(KEY_ENTER), _key(KEY_KP_ENTER), _button(JOY_BUTTON_A)]
 	_add(MOVE_FORWARD, forward)
 	_add(MOVE_BACK, back)
 	_add(MOVE_LEFT, left)
@@ -78,6 +92,10 @@ static func register() -> void:
 	_add(PAT, pat)
 	_add(HUM, hum)
 	_add(SETTINGS, settings)
+	_add(MOOR, moor)
+	_add(DROP, drop)
+	_add(BREW, brew)
+	_add(CONFIRM, confirm)
 
 
 static func _add(action: StringName, events: Array[InputEvent]) -> void:

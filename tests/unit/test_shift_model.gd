@@ -2254,3 +2254,171 @@ func test_shift_model_obeys_the_sim_and_house_rules() -> void:
 	assert_true(FileAccess.file_exists("res://src/sim/shift_model.gd.uid"), "src/sim/shift_model.gd.uid is committed")
 	assert_true(FileAccess.file_exists("res://tests/unit/test_shift_model.gd.uid"), "tests/unit/test_shift_model.gd.uid is committed")
 	print("shift: house rules -> ShiftModel extends RefCounted, no forbidden names or global randomness in %d chars of code, scanner leaks 0, .uid files present" % [code.length()])
+
+# --- P2.8a: pinned lines (ruling 2) -----------------------------------------
+
+func test_pinned_lines_fill_the_three_batches_in_order() -> void:
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = 2027
+	var pinned: Array[String] = ["allotments_soak", "windmill_wind", "laundry_keep_dry"]
+	var shift: ShiftModel = ShiftModel.new(_content, rng, 1, _starting_permits(), pinned)
+	assert_eq(shift.phase, ShiftModel.Phase.BOARD)
+	assert_eq(shift.tickets.size(), 1, "the board batch holds one ticket")
+	assert_eq(shift.tickets[0].line_id, "allotments_soak", "the board ticket is pinned")
+	assert_eq(shift.tickets[0].address_id, "allotments")
+	assert_eq(shift.tickets[0].template_id, "soak")
+	shift.start()
+	shift.begin_step(179.0)
+	assert_eq(shift.tickets.size(), 1, "nothing arrives before 3:00")
+	shift.begin_step(180.0)
+	assert_eq(shift.tickets.size(), 2, "batch 1 arrives at 3:00")
+	assert_eq(shift.tickets[1].line_id, "windmill_wind", "the 3:00 ticket is pinned")
+	assert_eq(shift.tickets[1].address_id, "windmill")
+	assert_eq(shift.tickets[1].template_id, "wind")
+	shift.begin_step(360.0)
+	assert_eq(shift.tickets.size(), 3, "batch 2 arrives at 6:00")
+	assert_eq(shift.tickets[2].line_id, "laundry_keep_dry", "the 6:00 ticket is pinned")
+	assert_eq(shift.tickets[2].address_id, "laundry")
+	assert_eq(shift.tickets[2].template_id, "")
+	assert_eq(shift.tickets[2].keeps.size(), 1)
+	assert_eq(shift.tickets[2].keeps[0], "keep_dry")
+	shift.begin_step(720.0)
+	assert_eq(shift.phase, ShiftModel.Phase.RESULTS)
+	var ids: Array[String] = []
+	for line: ShiftModel.TicketLine in shift.results().lines:
+		ids.append(line.line_id)
+	assert_eq(", ".join(ids), "allotments_soak, windmill_wind, laundry_keep_dry", "results carry the pinned lines in board order")
+	print("pinned: board allotments_soak, 3:00 windmill_wind, 6:00 laundry_keep_dry; results lines %s" % [", ".join(ids)])
+
+
+func test_empty_or_unknown_pinned_entries_draw_at_random() -> void:
+	var default_tickets: Array[String] = _draw_text(_starting_permits(), 1, 2027, [])
+	var blanks: Array[String] = _draw_text(_starting_permits(), 1, 2027, ["", "no_such_line", ""])
+	assert_eq(", ".join(blanks), ", ".join(default_tickets), "empty and unknown pinned entries fall back to the random draw")
+	var mixed: Array[String] = _draw_text(_starting_permits(), 1, 2027, ["allotments_soak", "", "no_such_line"])
+	assert_eq(mixed.size(), default_tickets.size())
+	assert_eq(mixed[0], "allotments_soak", "a known entry is pinned")
+	assert_true(mixed[1] != "", "an empty entry still draws a ticket")
+	assert_true(mixed[2] != "", "an unknown entry still draws a ticket")
+	var mixed_again: Array[String] = _draw_text(_starting_permits(), 1, 2027, ["allotments_soak", "", "no_such_line"])
+	assert_eq(", ".join(mixed_again), ", ".join(mixed), "the fallback draw is deterministic for a seed")
+	# a batch that pins a line already on the board still uses the pin: the model
+	# trusts content pinned by the caller
+	var twice: ShiftModel = ShiftModel.new(_load_content(), _seeded(2027), 1, _starting_permits(), ["allotments_soak", "allotments_soak", "allotments_soak"])
+	twice.start()
+	twice.begin_step(180.0)
+	twice.begin_step(360.0)
+	assert_eq(twice.tickets.size(), 3)
+	for ticket: TicketBook.Ticket in twice.tickets:
+		assert_eq(ticket.line_id, "allotments_soak", "each pinned batch uses its pinned line")
+	print("pinned: blanks draw at random -> %s; mixed -> %s; repeated pin -> 3x allotments_soak" % [", ".join(blanks), ", ".join(mixed)])
+
+
+func _load_content() -> Content:
+	var result: ContentLoadResult = ContentLoader.load_all()
+	assert_eq(result.errors.size(), 0, "content load errors: %s" % [result.messages()])
+	return result.content
+
+
+func _seeded(seed_value: int) -> RandomNumberGenerator:
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = seed_value
+	return rng
+
+
+func _draw_text(permits: Array[String], players: int, seed_value: int, pinned: Array[String]) -> Array[String]:
+	var shift: ShiftModel = ShiftModel.new(_load_content(), _seeded(seed_value), players, permits, pinned)
+	shift.start()
+	shift.begin_step(180.0)
+	shift.begin_step(360.0)
+	var out: Array[String] = []
+	for ticket: TicketBook.Ticket in shift.tickets:
+		out.append(ticket.line_id)
+	return out
+
+
+## P2.8a ruling 2: with the defaults (no pinned entry, empty pinned list) the
+## model draws exactly what it drew before the parameter existed. The golden
+## strings were captured from the code at fb0afc7 (commit before P2.8a).
+func test_default_arguments_leave_the_existing_draws_unchanged() -> void:
+	var golden: Dictionary[String, String] = {
+		"1:1": "green_live_delivery/0/, harbour_steps_collection/0/m, laundry_dry/0/",
+		"1:2027": "laundry_dry/0/, laundry_keep_dry/0/, allotments_soak/0/",
+		"1:12345": "windmill_wind/0/, green_live_delivery/0/, laundry_dry/0/",
+		"2:1": "green_live_delivery/0/, harbour_steps_collection/0/l, laundry_dry/0/, windmill_wind/0/, laundry_keep_dry/0/",
+		"2:2027": "laundry_dry/0/, laundry_keep_dry/0/, allotments_soak/0/, green_live_delivery/0/, harbour_steps_collection/0/l",
+		"2:12345": "windmill_wind/0/, green_live_delivery/0/, laundry_dry/0/, harbour_steps_collection/0/l, allotments_soak/0/",
+		"3:1": "green_live_delivery/0/, harbour_steps_collection/0/l, laundry_dry/0/, windmill_wind/0/, laundry_keep_dry/0/, allotments_soak/0/",
+		"3:2027": "laundry_dry/0/, laundry_keep_dry/0/, allotments_soak/0/, green_live_delivery/0/, harbour_steps_collection/0/l, windmill_wind/0/",
+		"3:12345": "windmill_wind/0/, green_live_delivery/0/, laundry_dry/0/, harbour_steps_collection/0/l, allotments_soak/0/, laundry_keep_dry/0/",
+		"4:1": "green_live_delivery/0/, harbour_steps_collection/0/l, laundry_dry/0/, windmill_wind/0/, laundry_keep_dry/0/, allotments_soak/0/",
+		"4:2027": "laundry_dry/0/, laundry_keep_dry/0/, allotments_soak/0/, green_live_delivery/0/, harbour_steps_collection/0/l, windmill_wind/0/",
+		"4:12345": "windmill_wind/0/, green_live_delivery/0/, laundry_dry/0/, harbour_steps_collection/0/l, allotments_soak/0/, laundry_keep_dry/0/",
+	}
+	var permits: Array[String] = _starting_permits()
+	for players: int in [1, 2, 3, 4]:
+		for seed_value: int in [1, 2027, 12345]:
+			var key: String = "%d:%d" % [players, seed_value]
+			var want: String = golden[key]
+			var default_text: String = _draw_explicit(permits, players, seed_value, false)
+			assert_eq(default_text, want, "4-argument ShiftModel.new, players %d seed %d" % [players, seed_value])
+			var empty_text: String = _draw_explicit(permits, players, seed_value, true)
+			assert_eq(empty_text, want, "explicit empty pinned_lines, players %d seed %d" % [players, seed_value])
+	print("pinned defaults: 12 seed/player pairs match the fb0afc7 golden draws with and without an explicit empty pinned_lines")
+
+
+func _draw_explicit(permits: Array[String], players: int, seed_value: int, explicit_empty: bool) -> String:
+	var rng: RandomNumberGenerator = _seeded(seed_value)
+	var shift: ShiftModel = null
+	if explicit_empty:
+		var none: Array[String] = []
+		shift = ShiftModel.new(_load_content(), rng, players, permits, none)
+	else:
+		shift = ShiftModel.new(_load_content(), rng, players, permits)
+	shift.start()
+	shift.begin_step(180.0)
+	shift.begin_step(360.0)
+	var parts: Array[String] = []
+	for ticket: TicketBook.Ticket in shift.tickets:
+		parts.append("%s/%d/%s" % [ticket.line_id, ticket.strikes_required, ticket.stray_size])
+	return ", ".join(parts)
+
+
+## Done when (P2.8a fix, Step 5): only_addresses keeps random draws (pinned
+## lines exempt) to lines at those addresses; without it some seeds draw the
+## addresses this scene cannot serve (green, harbour_steps).
+func test_only_addresses_keeps_random_draws_to_the_plots_the_scene_can_serve() -> void:
+	var permits: Array[String] = _starting_permits()
+	var allowed: Array[String] = ["windmill", "depot", "allotments", "laundry", "bandstand", "pond"]
+	var seeds: int = 50
+	var drawn_with_filter: int = 0
+	var bad_with_filter: Array[String] = []
+	var without_filter_drawn: int = 0
+	var outside_without_filter: Dictionary[String, int] = {}
+	for seed_value: int in range(1, seeds + 1):
+		var with_filter: ShiftModel = _new_shift_with_addresses(1, permits, seed_value, allowed)
+		var without_filter: ShiftModel = _new_shift_with_addresses(1, permits, seed_value, [])
+		for model: ShiftModel in [with_filter, without_filter]:
+			model.start()
+			model.begin_step(180.0)
+			model.begin_step(360.0)
+		for ticket: TicketBook.Ticket in with_filter.tickets:
+			drawn_with_filter += 1
+			if not allowed.has(ticket.address_id):
+				bad_with_filter.append("%d:%s@%s" % [seed_value, ticket.line_id, ticket.address_id])
+		for ticket: TicketBook.Ticket in without_filter.tickets:
+			without_filter_drawn += 1
+			if not allowed.has(ticket.address_id):
+				outside_without_filter[ticket.address_id] = int(outside_without_filter.get(ticket.address_id, 0)) + 1
+	assert_gt(drawn_with_filter, 0, "the filtered draws still deal tickets")
+	assert_eq(bad_with_filter.size(), 0, "with only_addresses every drawn ticket is at an allowed address: %s" % str(bad_with_filter))
+	assert_gt(without_filter_drawn, 0, "the unfiltered draws deal tickets too")
+	assert_true(outside_without_filter.has("green") or outside_without_filter.has("harbour_steps"), "without only_addresses some seeds draw green or harbour_steps: %s" % str(outside_without_filter))
+	print("only_addresses: %d seeds, 1 player, starting permits -> with filter %d tickets, 0 outside %s; without filter %d tickets, outside the plots: %s" % [seeds, drawn_with_filter, str(allowed), without_filter_drawn, str(outside_without_filter)])
+
+
+func _new_shift_with_addresses(players: int, permits: Array[String], seed_value: int, only_addresses: Array[String]) -> ShiftModel:
+	var rng: RandomNumberGenerator = _seeded(seed_value)
+	var pinned: Array[String] = []
+	return ShiftModel.new(_content, rng, players, permits, pinned, only_addresses)
+

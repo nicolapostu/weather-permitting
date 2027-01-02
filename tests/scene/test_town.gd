@@ -17,6 +17,9 @@ const RUNOFF_UPPER: Array[String] = ["depot", "allotments", "laundry"]
 const RUNOFF_LOWER: Array[String] = ["allotments", "laundry", "bandstand"]
 const BOLLARD_HEIGHT_M: float = 0.9
 const PLOT_CELL_COUNT: int = 45
+## P2.8a: six plots (the Windmill preppended above the Depot), two bollards each.
+const PLOT_COUNT: int = 6
+const BOLLARD_COUNT: int = 12
 const COLOUR_SAMPLE_STRIDE: int = 397
 
 var _content: Content = null
@@ -208,7 +211,7 @@ func test_world_to_cell_and_cell_to_world_round_trip() -> void:
 
 func test_bollards_stand_0_9_m_above_the_ground_at_each_plot() -> void:
 	var town: Town = await _town_scene()
-	assert_gt(town.bollards.size(), 0, "the town has bollards")
+	assert_eq(town.bollards.size(), BOLLARD_COUNT, "six plots, two bollards each")
 	var max_error: float = 0.0
 	for top: Vector3 in town.bollards:
 		var foot_ground: float = town.height_at(top.x, top.z)
@@ -223,12 +226,36 @@ func test_bollards_stand_0_9_m_above_the_ground_at_each_plot() -> void:
 				var previous: int = counts.get(address_id, 0)
 				counts[address_id] = previous + 1
 	var summary: String = ""
+	assert_eq(town.PLOT_ORDER.size(), PLOT_COUNT, "six plots in PLOT_ORDER")
 	for address_id: String in town.PLOT_ORDER:
 		var count: int = counts.get(address_id, 0)
 		summary += "%s=%d " % [address_id, count]
-		assert_gte(count, 2, "%s has at least two bollards at its street-side corners" % address_id)
+		assert_eq(count, 2, "%s has two bollards at its street-side corners" % address_id)
 		assert_eq(town.plot_cells(address_id).size(), PLOT_CELL_COUNT, "%s has 45 cells" % address_id)
+	assert_eq(counts.get("windmill", 0), 2, "the Windmill has its two bollards")
 	print("town: %d bollards, largest height error %.4f cm, per plot: %s" % [town.bollards.size(), max_error * 100.0, summary])
+
+
+## P2.8a ruling 1: the Windmill is prepended above the Depot and every other
+## plot keeps its rows: windmill 6..10, depot 14..18, allotments 22..26,
+## laundry 30..34, bandstand 38..42, pond 46..50.
+func test_windmill_plot_sits_above_the_depot_and_the_others_keep_their_rows() -> void:
+	var town: Town = _town_script()
+	assert_eq(", ".join(PackedStringArray(town.PLOT_ORDER)), "windmill, depot, allotments, laundry, bandstand, pond", "PLOT_ORDER prepends windmill")
+	var expected_rows: Array[String] = ["6", "14", "22", "30", "38", "46"]
+	for index: int in town.PLOT_ORDER.size():
+		var address_id: String = town.PLOT_ORDER[index]
+		var cells: PackedInt32Array = town.plot_cells(address_id)
+		assert_eq(cells.size(), PLOT_CELL_COUNT, "%s has 45 cells" % address_id)
+		if cells.size() == PLOT_CELL_COUNT:
+			assert_eq(cells[0], int(expected_rows[index]) * GroundGrid.SIZE + 36, "%s starts at row %s, column 36" % [address_id, expected_rows[index]])
+			assert_eq(cells[PLOT_CELL_COUNT - 1], (int(expected_rows[index]) + 4) * GroundGrid.SIZE + 44, "%s ends at row %s + 4, column 44" % [address_id, expected_rows[index]])
+	var windmill_centre: Vector3 = town.plot_center("windmill")
+	var depot_centre: Vector3 = town.plot_center("depot")
+	assert_lt(windmill_centre.z, depot_centre.z, "the Windmill sits uphill of the Depot")
+	assert_almost_eq(windmill_centre.z, -39.5, 0.0001, "windmill centre row 8 of 6..10")
+	assert_almost_eq(depot_centre.z, -31.5, 0.0001, "depot centre row 16 of 14..18")
+	print("town: six plots windmill, depot, allotments, laundry, bandstand, pond start at rows 6, 14, 22, 30, 38, 46; windmill centre z %.1f, depot centre z %.1f" % [windmill_centre.z, depot_centre.z])
 
 
 func test_scene_has_the_required_nodes_and_vertex_colours() -> void:

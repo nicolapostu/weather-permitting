@@ -1760,3 +1760,69 @@ func test_loader_names_an_unknown_element_in_needs_and_an_unknown_min_cloud() ->
 	assert_eq(ticket_errors, 2, "exactly the two planted mistakes: %s" % [result.messages()])
 	print("loader: planted needs storm and min_cloud xl -> %d tickets.json errors: %s" % [ticket_errors, str(result.messages())])
 	_remove_tree(SCRATCH)
+
+# --- P2.8a: only_addresses (ruling 2) ---------------------------------------
+
+func test_only_addresses_empty_keeps_every_address() -> void:
+	var permits: Array[String] = _all_permits()
+	var plain_board: Array[TicketBook.Ticket] = []
+	var empty_list: Array[String] = []
+	var empty_board: Array[TicketBook.Ticket] = []
+	var plain_rng: RandomNumberGenerator = _rng(BASE_SEED)
+	var empty_rng: RandomNumberGenerator = _rng(BASE_SEED)
+	for _slot: int in 20:
+		var plain: TicketBook.Ticket = TicketBook.draw_ticket(plain_rng, _content, permits, 4, plain_board)
+		var with_empty: TicketBook.Ticket = TicketBook.draw_ticket(empty_rng, _content, permits, 4, empty_board, empty_list)
+		if plain == null:
+			assert_null(with_empty, "both run out at the same draw")
+			break
+		assert_not_null(with_empty, "an empty only_addresses still draws")
+		if with_empty == null:
+			break
+		assert_eq(with_empty.line_id, plain.line_id, "draw %d line id" % plain_board.size())
+		assert_eq(with_empty.strikes_required, plain.strikes_required, "draw %d strikes" % plain_board.size())
+		assert_eq(with_empty.stray_size, plain.stray_size, "draw %d stray size" % plain_board.size())
+		plain_board.append(plain)
+		empty_board.append(with_empty)
+	assert_eq(empty_board.size(), _content.tickets.lines.size(), "an empty list draws every written line with all permits")
+	print("only_addresses: an empty list drew the same %d tickets as the 5-argument call from the same seed" % empty_board.size())
+
+
+func test_only_addresses_restricts_the_draw() -> void:
+	var starting: Array[String] = _starting_permits()
+	var windmill_only: Array[String] = ["windmill"]
+	var rng: RandomNumberGenerator = _rng(BASE_SEED)
+	var board: Array[TicketBook.Ticket] = []
+	var first: TicketBook.Ticket = TicketBook.draw_ticket(rng, _content, _all_permits(), 1, board, windmill_only)
+	assert_not_null(first, "a windmill ticket is drawn")
+	if first != null:
+		assert_eq(first.line_id, "windmill_wind", "only windmill_wind is at the windmill")
+		board.append(first)
+	assert_null(TicketBook.draw_ticket(rng, _content, _all_permits(), 1, board, windmill_only), "no second windmill line is drawn")
+	# the two slice addresses the first shift can serve: allotments and laundry
+	var two: Array[String] = ["allotments", "laundry"]
+	var got: Array[String] = []
+	var board2: Array[TicketBook.Ticket] = []
+	for _slot: int in 10:
+		var ticket: TicketBook.Ticket = TicketBook.draw_ticket(rng, _content, starting, 1, board2, two)
+		if ticket == null:
+			break
+		assert_true(two.has(ticket.address_id), "%s is at an allowed address" % ticket.line_id)
+		board2.append(ticket)
+		got.append(ticket.line_id)
+	got.sort()
+	assert_eq(", ".join(got), "allotments_soak, laundry_dry, laundry_keep_dry", "starting permits draw only the three licensed lines at those addresses")
+	# an address with no written line draws nothing
+	var depot_only: Array[String] = ["depot"]
+	var no_board: Array[TicketBook.Ticket] = []
+	assert_null(TicketBook.draw_ticket(rng, _content, _all_permits(), 1, no_board, depot_only), "no line is at the depot")
+	assert_null(TicketBook.draw_ticket(rng, _content, _all_permits(), 1, no_board, ["no_such_address"]), "an unknown address draws nothing")
+	# the filter does not let an unlicensed or oversized line through
+	assert_null(TicketBook.draw_ticket(rng, _content, starting, 1, no_board, ["school"]), "school_snow is unlicensed and needs L")
+	var green: Array[String] = ["green"]
+	var green_line: TicketBook.Ticket = TicketBook.draw_ticket(rng, _content, starting, 1, no_board, green)
+	assert_not_null(green_line, "a starting company can draw a live delivery at the green")
+	if green_line != null:
+		assert_eq(green_line.line_id, "green_live_delivery", "the only licensed green line is green_live_delivery")
+	print("only_addresses: windmill -> windmill_wind then null; allotments+laundry -> %s; depot -> null; school with starting permits -> null; green -> green_live_delivery" % [", ".join(got)])
+

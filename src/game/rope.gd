@@ -116,6 +116,20 @@ func moor(point: Vector3) -> void:
 	_moor_point = point
 
 
+## Lets go of every handler on this rope at once (P2.8a fix): each handler's
+## pull is zeroed and its holding size forgotten, the anchor list is emptied
+## and the rope is inactive, so a cloud with no other active rope is dropped.
+## A moored rope stays moored. A freed handler is removed without being
+## touched; a handler that has left the tree is let go like _prune() does.
+func release_all() -> void:
+	_prune()
+	for anchor: Anchor in _anchors:
+		var handler: Node3D = anchor.handler as Node3D
+		if handler != null:
+			_release(handler)
+	_anchors.clear()
+
+
 ## Lets go of handler. Its pull is zero and its holding size forgotten at
 ## once. Dropping the last handler leaves the rope empty, so a cloud with no
 ## active rope is dropped. A handler that is already freed is a safe no-op

@@ -219,6 +219,45 @@ func test_pat_and_hum_held_two_seconds_lower_mood_at_the_design_rates() -> void:
 	assert_almost_eq(after_hum, START_MOOD - hum_loss_s * 2.0, 0.001, "2 s of humming lowers mood by 10 with no quiet loss on top")
 
 
+## P2.8a: the scene locks the player's controls while a menu is open (the
+## settings panel, the brew menu, the results). A locked player's hands add
+## nothing: with PAT or HUM held only the quiet loss applies, as for a cloud
+## out of reach. Unlocking gives the hands back.
+func test_a_locked_player_adds_no_pat_and_no_hum() -> void:
+	var player: PlayerBody = _make_player(Vector3.ZERO)
+	var cloud: CloudBody = _make_cloud(_cloud_at_gap(REACH_GAP_M))
+	_hold(player, cloud)
+	_make_hands(player)
+	var quiet_loss_s: float = _tuning.mood.quiet_loss_s
+	var pat_loss_s: float = _tuning.mood.pat_loss_s
+	player.set_controls_locked(true)
+	cloud.model.mood = START_MOOD
+	_send(_key_event(KEY_F, true))
+	var pat_held: bool = Input.is_action_pressed(InputActions.PAT)
+	_run_mood(cloud, 2.0)
+	_send(_key_event(KEY_F, false))
+	var after_pat: float = cloud.model.mood
+	cloud.model.mood = START_MOOD
+	_send(_key_event(KEY_Q, true))
+	var hum_held: bool = Input.is_action_pressed(InputActions.HUM)
+	_run_mood(cloud, 2.0)
+	_send(_key_event(KEY_Q, false))
+	var after_hum: float = cloud.model.mood
+	print("hands locked: PAT held 2.00 s: mood %.2f -> %.2f (want quiet only %.2f); HUM held 2.00 s: mood %.2f -> %.2f (want quiet only %.2f)" % [START_MOOD, after_pat, START_MOOD - quiet_loss_s * 2.0, START_MOOD, after_hum, START_MOOD - quiet_loss_s * 2.0])
+	assert_true(pat_held, "F presses PAT")
+	assert_true(hum_held, "Q presses HUM")
+	assert_true(player.are_controls_locked(), "the player is locked")
+	assert_almost_eq(after_pat, START_MOOD - quiet_loss_s * 2.0, 0.001, "a locked player's pat adds nothing")
+	assert_almost_eq(after_hum, START_MOOD - quiet_loss_s * 2.0, 0.001, "a locked player's hum adds nothing")
+	player.set_controls_locked(false)
+	cloud.model.mood = START_MOOD
+	_send(_key_event(KEY_F, true))
+	_run_mood(cloud, 2.0)
+	_send(_key_event(KEY_F, false))
+	print("hands unlocked: PAT held 2.00 s: mood %.2f -> %.2f (want %.2f)" % [START_MOOD, cloud.model.mood, START_MOOD - pat_loss_s * 2.0])
+	assert_almost_eq(cloud.model.mood, START_MOOD - pat_loss_s * 2.0, 0.001, "an unlocked player's pat lowers mood again")
+
+
 func test_joypad_buttons_pat_and_hum_too() -> void:
 	var player: PlayerBody = _make_player(Vector3.ZERO)
 	var cloud: CloudBody = _make_cloud(_cloud_at_gap(REACH_GAP_M))

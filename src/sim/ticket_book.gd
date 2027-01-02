@@ -126,8 +126,9 @@ func _init(p_content: Content) -> void:
 ## Draws one ticket from the written lines, or null when no line can be drawn.
 ## The same generator state (seed), content, permits, player count and board
 ## always give the same ticket. A line already on the board is never drawn
-## again in the same shift.
-static func draw_ticket(rng: RandomNumberGenerator, content: Content, owned_permits: Array[String], player_count: int, board: Array[Ticket]) -> Ticket:
+## again in the same shift. A non-empty only_addresses keeps the draw to lines
+## at those addresses; an empty list allows every address (P2.8a ruling 2).
+static func draw_ticket(rng: RandomNumberGenerator, content: Content, owned_permits: Array[String], player_count: int, board: Array[Ticket], only_addresses: Array[String] = []) -> Ticket:
 	if rng == null or content == null or content.tickets == null:
 		return null
 	var rules: TicketDefs.PlayerRules = content.tickets.rules_for(player_count)
@@ -139,6 +140,8 @@ static func draw_ticket(rng: RandomNumberGenerator, content: Content, owned_perm
 	var candidates: Array[TicketLineDef] = []
 	for line: TicketLineDef in content.tickets.lines:
 		if taken.has(line.id):
+			continue
+		if not only_addresses.is_empty() and not only_addresses.has(line.address_id):
 			continue
 		if not line_licensed(content, line, owned_permits):
 			continue
