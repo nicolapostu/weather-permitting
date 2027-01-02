@@ -559,8 +559,9 @@ static func _load_tuning(file: String, content: Content, errors: Array[ContentEr
 		tuning.mood = mood
 	var hearing_entry: Entry = root.section("hearing")
 	if hearing_entry != null:
-		var hearing: TuningDef.Hearing = TuningDef.Hearing.new()
+		var hearing: TuningDef.HearingTuning = TuningDef.HearingTuning.new()
 		hearing.interval_s = hearing_entry.positive("interval_s")
+		hearing.input_start_timeout_s = hearing_entry.positive("input_start_timeout_s")
 		hearing.voiced_above_floor_db = hearing_entry.positive("voiced_above_floor_db")
 		hearing.noise_floor_start_db = hearing_entry.number("noise_floor_start_db")
 		hearing.noise_floor_steady_s = hearing_entry.positive("noise_floor_steady_s")

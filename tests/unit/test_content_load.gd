@@ -338,7 +338,7 @@ func test_tuning_mood_effects() -> void:
 
 
 func test_tuning_hearing() -> void:
-	var hearing: TuningDef.Hearing = _content.tuning.hearing
+	var hearing: TuningDef.HearingTuning = _content.tuning.hearing
 	assert_almost_eq(hearing.interval_s, 0.05, 0.0001)
 	assert_almost_eq(hearing.voiced_above_floor_db, 8.0, 0.0001)
 	assert_almost_eq(hearing.noise_floor_start_db, -60.0, 0.0001)
@@ -406,7 +406,7 @@ func test_imported_strings_answer_every_key() -> void:
 			if imported.get_message(key) != _content.strings[key]:
 				wrong.append(key)
 	assert_eq(wrong.size(), 0, "keys the imported translation answers differently: %s" % str(wrong))
-	assert_eq(_content.strings.size(), 154)
+	assert_eq(_content.strings.size(), 160)
 
 
 func test_content_loads_from_the_imported_strings() -> void:
@@ -422,7 +422,7 @@ func test_content_loads_from_the_imported_strings() -> void:
 
 
 func test_strings_table() -> void:
-	assert_eq(_content.strings.size(), 154)
+	assert_eq(_content.strings.size(), 160)
 	assert_eq(_content.text("permit.sun.name"), "Sun")
 	assert_eq(_content.text("blend.ball_lightning.quirk"), "Follows the loudest player")
 	assert_eq(_content.text("upgrade.cold_store.does"), "keeps 1, 2, 3 finished clouds for the next shift")

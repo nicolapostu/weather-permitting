@@ -24,6 +24,7 @@
   },
   "hearing": {
     "interval_s": 0.05,
+    "input_start_timeout_s": 2,
     "voiced_above_floor_db": 8,
     "noise_floor_start_db": -60,
     "noise_floor_steady_s": 1.0,

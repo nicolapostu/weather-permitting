@@ -524,3 +524,44 @@ func test_voices_and_soothing_hands_stack() -> void:
 	_raise(soft_and_pat, 2)
 	soft_and_pat.step(1.0, _voices(-8.0), _events_one(CloudModel.Event.pat()))
 	assert_almost_eq(soft_and_pat.mood, 36.0, 0.0001, "soft talk -4 and pat -10 add up")
+
+
+## The mood a Drizzle cloud (temper 1.0) loses in one second of soft talk at
+## distance_m. Losses are not scaled by temper (row 31); Drizzle's temper is 1.
+func _soft_loss_at(distance_m: float, seconds: float) -> float:
+	var cloud: CloudModel = _cloud()
+	_raise(cloud, 2)
+	var before: float = cloud.mood
+	_hear(cloud, -8.0, distance_m, seconds)
+	return before - cloud.mood
+
+
+func _two_soft_loss_at(distance_m: float, seconds: float) -> float:
+	var cloud: CloudModel = _cloud()
+	_raise(cloud, 2)
+	var before: float = cloud.mood
+	cloud.step(seconds, _two_voices(-8.0, -8.0, distance_m), _no_events())
+	return before - cloud.mood
+
+
+# Ruling (P2.7a): soft talk carries no further than a shout. Its loss is full at
+# or inside mood.shout_in_m, falls in a straight line to nothing at
+# mood.shout_fade_m, and beyond that a soft voice is merely sound: no loss and
+# no quiet loss either.
+func test_mood_soft_talk_fades_from_shout_in_m_to_nothing_at_shout_fade_m() -> void:
+	var mood_tuning: TuningDef.Mood = _content.tuning.mood
+	var full_loss: float = mood_tuning.soft_loss_s * _cloud().temper
+	var halfway_m: float = (mood_tuning.shout_in_m + mood_tuning.shout_fade_m) * 0.5
+	var loss_0: float = _soft_loss_at(0.0, 1.0)
+	var loss_in: float = _soft_loss_at(mood_tuning.shout_in_m, 1.0)
+	var loss_halfway: float = _soft_loss_at(halfway_m, 1.0)
+	var loss_fade: float = _soft_loss_at(mood_tuning.shout_fade_m, 1.0)
+	var loss_far: float = _soft_loss_at(30.0, 1.0)
+	var loss_two: float = _two_soft_loss_at(mood_tuning.shout_in_m, 1.0)
+	print("cloud: soft talk 1 s: 0 m loses %.2f, at shout_in_m %.1f m loses %.2f, halfway %.1f m loses %.2f, at shout_fade_m %.1f m loses %.2f, at 30 m loses %.2f; two talkers at %.1f m lose %.2f (soft_loss_s %.2f, temper %.2f)" % [loss_0, mood_tuning.shout_in_m, loss_in, halfway_m, loss_halfway, mood_tuning.shout_fade_m, loss_fade, loss_far, mood_tuning.shout_in_m, loss_two, mood_tuning.soft_loss_s, _cloud().temper])
+	assert_almost_eq(loss_0, full_loss, 0.0001, "at 0 m soft talk loses the full soft_loss_s per second")
+	assert_almost_eq(loss_in, full_loss, 0.0001, "at shout_in_m soft talk still loses the full amount")
+	assert_almost_eq(loss_halfway, full_loss * 0.5, 0.0001, "halfway between shout_in_m and shout_fade_m it loses half")
+	assert_almost_eq(loss_fade, 0.0, 0.0001, "at shout_fade_m soft talk changes nothing and does not add the quiet loss")
+	assert_almost_eq(loss_far, 0.0, 0.0001, "one soft talker at 30 m leaves the mood where it was, with no quiet loss")
+	assert_almost_eq(loss_two, full_loss * 2.0, 0.0001, "two soft talkers in range lose twice as much")

@@ -4,7 +4,7 @@ extends GutTest
 ## (ARCHITECTURE 6). Every trace is made-up dBFS numbers, not audio frames.
 
 var _result: ContentLoadResult = null
-var _hearing: TuningDef.Hearing = null
+var _hearing: TuningDef.HearingTuning = null
 
 
 func before_all() -> void:

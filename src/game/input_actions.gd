@@ -20,12 +20,16 @@ const UMBRELLA: StringName = &"umbrella"
 const HOOK: StringName = &"hook"
 ## Jumps while on the floor.
 const JUMP: StringName = &"jump"
+const FAKE_LOUDNESS: StringName = &"fake_loudness"
+const FAKE_LOUDNESS_DOWN: StringName = &"fake_loudness_down"
+const FAKE_LOUDNESS_UP: StringName = &"fake_loudness_up"
 
 ## Every action this class registers, for clearing input and for tests.
 const ALL: Array[StringName] = [
 	MOVE_FORWARD, MOVE_BACK, MOVE_LEFT, MOVE_RIGHT, RUN,
 	CAMERA_LEFT, CAMERA_RIGHT, CAMERA_UP, CAMERA_DOWN,
 	UMBRELLA, HOOK, JUMP,
+	FAKE_LOUDNESS, FAKE_LOUDNESS_DOWN, FAKE_LOUDNESS_UP,
 ]
 
 const DEADZONE: float = 0.2
@@ -46,6 +50,9 @@ static func register() -> void:
 	var umbrella: Array[InputEvent] = [_mouse_button(MOUSE_BUTTON_RIGHT), _button(JOY_BUTTON_LEFT_SHOULDER)]
 	var hook: Array[InputEvent] = [_key(KEY_E), _mouse_button(MOUSE_BUTTON_LEFT), _button(JOY_BUTTON_X)]
 	var jump: Array[InputEvent] = [_key(KEY_SPACE), _button(JOY_BUTTON_A)]
+	var fake_loudness: Array[InputEvent] = [_key(KEY_F3)]
+	var fake_loudness_down: Array[InputEvent] = [_key(KEY_BRACKETLEFT)]
+	var fake_loudness_up: Array[InputEvent] = [_key(KEY_BRACKETRIGHT)]
 	_add(MOVE_FORWARD, forward)
 	_add(MOVE_BACK, back)
 	_add(MOVE_LEFT, left)
@@ -58,6 +65,9 @@ static func register() -> void:
 	_add(UMBRELLA, umbrella)
 	_add(HOOK, hook)
 	_add(JUMP, jump)
+	_add(FAKE_LOUDNESS, fake_loudness)
+	_add(FAKE_LOUDNESS_DOWN, fake_loudness_down)
+	_add(FAKE_LOUDNESS_UP, fake_loudness_up)
 
 
 static func _add(action: StringName, events: Array[InputEvent]) -> void:

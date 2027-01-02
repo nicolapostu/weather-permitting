@@ -93,11 +93,12 @@ class Mood:
 	var lightning_gain: float = 0.0
 
 
-class Hearing:
+class HearingTuning:
 	extends RefCounted
 	## Loudness measurement (ARCHITECTURE 6).
 
 	var interval_s: float = 0.0
+	var input_start_timeout_s: float = 0.0
 	var voiced_above_floor_db: float = 0.0
 	var noise_floor_start_db: float = 0.0
 	var noise_floor_steady_s: float = 0.0
@@ -229,7 +230,7 @@ var rope: RopeTuning = null
 var umbrella: UmbrellaTuning = null
 var weather: WeatherTuning = null
 var mood: Mood = null
-var hearing: Hearing = null
+var hearing: HearingTuning = null
 var ground: Ground = null
 var reactions: ReactionTuning = null
 var town: TownTuning = null

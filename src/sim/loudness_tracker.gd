@@ -29,7 +29,7 @@ var voiced: bool = false
 var loudness: Loudness = Loudness.UNVOICED
 var encoded_byte: int = BYTE_UNVOICED
 
-var _hearing: TuningDef.Hearing = null
+var _hearing: TuningDef.HearingTuning = null
 var _window_samples: int = 1
 var _steady_samples: int = 2
 var _memory_samples: int = 1
@@ -41,8 +41,8 @@ var _baseline_history: Array[float] = []
 
 ## p_floor_db is the room level measured when the microphone opens (P2.7).
 ## Without it the floor starts at the content value.
-func _init(hearing: TuningDef.Hearing, p_floor_db: float = NAN) -> void:
-	assert(hearing != null, "LoudnessTracker needs TuningDef.Hearing")
+func _init(hearing: TuningDef.HearingTuning, p_floor_db: float = NAN) -> void:
+	assert(hearing != null, "LoudnessTracker needs TuningDef.HearingTuning")
 	_hearing = hearing
 	_window_samples = maxi(1, int(round(hearing.baseline_window_s / hearing.interval_s)))
 	_steady_samples = maxi(2, int(round(hearing.noise_floor_steady_s / hearing.interval_s)))

@@ -92,7 +92,7 @@ var mood: float = 0.0
 
 var _mood_def: MoodDef = null
 var _mood_tuning: TuningDef.Mood = null
-var _hearing: TuningDef.Hearing = null
+var _hearing: TuningDef.HearingTuning = null
 var _going_off: bool = false
 var _going_off_left: float = 0.0
 var _going_off_elapsed: float = 0.0
@@ -155,7 +155,9 @@ func step(delta_s: float, voices: Array[Voice], events: Array[Event]) -> StepRes
 		if voice.relative_db > _hearing.shout_db:
 			rate += _shout_rate(voice.relative_db, voice.distance_m)
 		elif voice.relative_db >= _hearing.soft_min_db and voice.relative_db <= _hearing.soft_max_db:
-			rate -= _mood_tuning.soft_loss_s
+			# Soft talk carries as far as a shout: full at shout_in_m, nothing at
+			# shout_fade_m. The voice is still sound, so quiet never stacks on it.
+			rate -= _mood_tuning.soft_loss_s * _distance_fade(voice.distance_m)
 	for event: Event in events:
 		match event.kind:
 			Event.Kind.BUMP:
@@ -187,16 +189,22 @@ func step(delta_s: float, voices: Array[Voice], events: Array[Event]) -> StepRes
 	return _result
 
 
-## A shout's gain per second, already faded by distance and scaled by temper.
-## At or inside shout_in_m it does not fade; it falls in a straight line to
-## nothing at shout_fade_m. The cap applies before temper, so a hot element
-## can gain more than the cap.
-func _shout_rate(relative_db: float, distance_m: float) -> float:
+## The straight-line distance fade a shout and soft talk share: 1 at or inside
+## shout_in_m, 0 at or beyond shout_fade_m, and linear between.
+func _distance_fade(distance_m: float) -> float:
 	if distance_m >= _mood_tuning.shout_fade_m:
 		return 0.0
-	var fade: float = 1.0
-	if distance_m > _mood_tuning.shout_in_m:
-		fade = (_mood_tuning.shout_fade_m - distance_m) / (_mood_tuning.shout_fade_m - _mood_tuning.shout_in_m)
+	if distance_m <= _mood_tuning.shout_in_m:
+		return 1.0
+	return (_mood_tuning.shout_fade_m - distance_m) / (_mood_tuning.shout_fade_m - _mood_tuning.shout_in_m)
+
+
+## A shout's gain per second, already faded by distance and scaled by temper.
+## The cap applies before temper, so a hot element can gain more than the cap.
+func _shout_rate(relative_db: float, distance_m: float) -> float:
+	var fade: float = _distance_fade(distance_m)
+	if fade <= 0.0:
+		return 0.0
 	var gain: float = _mood_tuning.shout_gain_per_db_s * (relative_db - _hearing.shout_db)
 	if gain > _mood_tuning.shout_gain_max_s:
 		gain = _mood_tuning.shout_gain_max_s

@@ -153,3 +153,9 @@ fine.reason.keep_broken,A keep condition was broken
 shift.end_reason.host_left,"The host left, so the shift ended. Everyone is paid for finished tickets."
 shift.end_reason.player_quit,"A player quit, so the shift ended. Everyone is paid for finished tickets."
 shift.end_reason.all_done,Every ticket is done. The shift ended early.
+hearing.notice.no_microphone,No microphone found. The clouds cannot hear you; humming still works.
+hearing.debug.fake,Fake loudness %+.1f dB (%s)
+hearing.loudness.unvoiced,unvoiced
+hearing.loudness.normal,normal
+hearing.loudness.soft,soft
+hearing.loudness.shouting,shouting
