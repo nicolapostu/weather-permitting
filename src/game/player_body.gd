@@ -19,12 +19,18 @@ const MAX_ROPES: int = 2
 var view_yaw: float = 0.0
 ## How wet the body is, 0 to 255. Raised by rain_on; P2.6 calls it.
 var wetness: int = 0
+## Wind velocity at the body in m/s, set by the world each physics tick (P2.6).
+## It drifts the wanted horizontal velocity by player.wind_drift with the
+## umbrella closed and by umbrella.wind_drift with it open.
+var wind: Vector3 = Vector3.ZERO
 var tuning: TuningDef = null
 var ground_grid: GroundGrid = null
 ## World x and z of the corner of grid cell (0, 0).
 var grid_origin: Vector2 = Vector2.ZERO
 ## Pull asked for since the last physics tick, in newtons.
 var _pull_n: Vector3 = Vector3.ZERO
+## Seconds left sitting on the floor after sit_down(); 0 means standing.
+var _sit_left_s: float = 0.0
 ## Cloud size id per held rope, keyed by the rope's get_instance_id().
 var _held_sizes: Dictionary[int, String] = {}
 var _mass_error_logged: bool = false
@@ -66,6 +72,22 @@ func set_ground_grid(grid: GroundGrid, origin: Vector2 = Vector2.ZERO) -> void:
 
 func set_view_yaw(yaw: float) -> void:
 	view_yaw = yaw
+
+
+## Sits the body on the floor for seconds (P2.6: a live puddle's shock). While
+## sitting it ignores move, run, jump and hook input and does not drift with
+## the wind; it stands up by itself when the time runs out. A second sit_down
+## while sitting restarts the count with the longer of the two times. A time
+## that is not finite or not positive is ignored.
+func sit_down(seconds: float) -> void:
+	if not is_finite(seconds) or seconds <= 0.0:
+		return
+	_sit_left_s = maxf(_sit_left_s, seconds)
+
+
+## True while the body is sitting on the floor.
+func is_sitting() -> bool:
+	return _sit_left_s > 0.0
 
 
 ## The rope contract (ARCHITECTURE 5): the rope calls this every physics tick
@@ -162,15 +184,24 @@ func _physics_process(delta: float) -> void:
 		return
 	var pull_n: Vector3 = _pull_n
 	_pull_n = Vector3.ZERO
+	var sitting: bool = _sit_left_s > 0.0
+	if sitting:
+		_sit_left_s = maxf(0.0, _sit_left_s - delta)
 	var grounded: bool = is_on_floor()
 	var grip: float = _grip_mps2(grounded)
-	var want: Vector3 = _wanted_velocity()
+	var want: Vector3 = Vector3.ZERO
+	if not sitting:
+		want = _wanted_velocity()
+		var drift: float = tuning.player.wind_drift
+		if _umbrella_is_open() and tuning.umbrella != null:
+			drift = tuning.umbrella.wind_drift
+		want += wind * drift
 	var flat: Vector3 = Vector3(velocity.x, 0.0, velocity.z).move_toward(want, grip * delta)
 	flat += Vector3(pull_n.x, 0.0, pull_n.z) / mass_kg * delta
 	var vertical: float = velocity.y + (pull_n.y / mass_kg - GRAVITY_MPS2) * delta
 	if grounded and vertical < 0.0:
 		vertical = 0.0
-	if grounded and Input.is_action_just_pressed(InputActions.JUMP):
+	if grounded and not sitting and Input.is_action_just_pressed(InputActions.JUMP):
 		vertical = tuning.player.jump_mps
 	# The open umbrella slows a fall whatever gravity and a rope's pull do. The
 	# cap is on the velocity the move uses, so every tick of the fall obeys it.
@@ -178,7 +209,7 @@ func _physics_process(delta: float) -> void:
 		vertical = maxf(vertical, -tuning.umbrella.fall_speed_mps)
 	velocity = Vector3(flat.x, vertical, flat.z)
 	move_and_slide()
-	if Input.is_action_just_pressed(InputActions.HOOK):
+	if not sitting and Input.is_action_just_pressed(InputActions.HOOK):
 		_hook_nearest()
 
 

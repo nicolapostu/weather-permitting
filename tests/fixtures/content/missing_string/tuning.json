@@ -4,9 +4,10 @@
     {"id": "m", "radius_m": 1.1, "lift_n": 320, "rain_s": 25, "mass_kg": 14, "spring_n_per_m": 200, "damping_ns_per_m": 40, "drag_ns_per_m": 20, "drizzle_wet_per_s": 30, "drizzle_radius_m": 1.8},
     {"id": "l", "radius_m": 1.6, "lift_n": 820, "rain_s": 40, "mass_kg": 30, "spring_n_per_m": 420, "damping_ns_per_m": 90, "drag_ns_per_m": 42, "drizzle_wet_per_s": 40, "drizzle_radius_m": 2.5}
   ],
-  "player": {"walk_mps": 4, "run_mps": 6, "jump_mps": 4, "mass_kg": 70, "grip_dry_mps2": 30, "grip_ice_mps2": 2, "grip_air_mps2": 4},
+  "player": {"walk_mps": 4, "run_mps": 6, "jump_mps": 4, "mass_kg": 70, "grip_dry_mps2": 30, "grip_ice_mps2": 2, "grip_air_mps2": 4, "wind_drift": 0.25},
   "rope": {"rest_m": 1.5, "hand_height_m": 1.2, "dropped_rise_m": 7, "max_hand_mps": 12},
-  "umbrella": {"fall_speed_mps": 2.5, "hook_reach_m": 5, "length_m": 1},
+  "umbrella": {"fall_speed_mps": 2.5, "hook_reach_m": 5, "length_m": 1, "wind_drift": 1.5},
+  "weather": {"breeze_range_m": 12, "thunder_strike_every_s": 6, "thunder_range_m": 12},
   "mood": {
     "shout_in_m": 8,
     "shout_fade_m": 14,

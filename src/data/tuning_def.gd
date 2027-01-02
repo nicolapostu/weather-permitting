@@ -33,6 +33,9 @@ class Player:
 	var grip_dry_mps2: float = 0.0
 	var grip_ice_mps2: float = 0.0
 	var grip_air_mps2: float = 0.0
+	## How much of the wind's speed is added to the wanted velocity while the
+	## umbrella is closed (P2.6).
+	var wind_drift: float = 0.0
 
 
 class RopeTuning:
@@ -56,6 +59,19 @@ class UmbrellaTuning:
 	var fall_speed_mps: float = 0.0
 	var hook_reach_m: float = 0.0
 	var length_m: float = 0.0
+	## How much of the wind's speed pushes the body while the umbrella is open
+	## (P2.6).
+	var wind_drift: float = 0.0
+
+
+class WeatherTuning:
+	extends RefCounted
+	## P2.6: Breeze and Thunder reach (tune). Named WeatherTuning so the game's
+	## Weather node class can use the plain name.
+
+	var breeze_range_m: float = 0.0
+	var thunder_strike_every_s: float = 0.0
+	var thunder_range_m: float = 0.0
 
 
 class Mood:
@@ -211,6 +227,7 @@ var cloud_sizes: Array[CloudSize] = []
 var player: Player = null
 var rope: RopeTuning = null
 var umbrella: UmbrellaTuning = null
+var weather: WeatherTuning = null
 var mood: Mood = null
 var hearing: Hearing = null
 var ground: Ground = null

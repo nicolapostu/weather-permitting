@@ -514,6 +514,7 @@ static func _load_tuning(file: String, content: Content, errors: Array[ContentEr
 		player.grip_dry_mps2 = player_entry.positive("grip_dry_mps2")
 		player.grip_ice_mps2 = player_entry.positive("grip_ice_mps2")
 		player.grip_air_mps2 = player_entry.positive("grip_air_mps2")
+		player.wind_drift = player_entry.non_negative("wind_drift")
 		tuning.player = player
 	var rope_entry: Entry = root.section("rope")
 	if rope_entry != null:
@@ -529,7 +530,15 @@ static func _load_tuning(file: String, content: Content, errors: Array[ContentEr
 		umbrella.fall_speed_mps = umbrella_entry.positive("fall_speed_mps")
 		umbrella.hook_reach_m = umbrella_entry.positive("hook_reach_m")
 		umbrella.length_m = umbrella_entry.positive("length_m")
+		umbrella.wind_drift = umbrella_entry.non_negative("wind_drift")
 		tuning.umbrella = umbrella
+	var weather_entry: Entry = root.section("weather")
+	if weather_entry != null:
+		var weather: TuningDef.WeatherTuning = TuningDef.WeatherTuning.new()
+		weather.breeze_range_m = weather_entry.positive("breeze_range_m")
+		weather.thunder_strike_every_s = weather_entry.positive("thunder_strike_every_s")
+		weather.thunder_range_m = weather_entry.positive("thunder_range_m")
+		tuning.weather = weather
 	var mood_entry: Entry = root.section("mood")
 	if mood_entry != null:
 		var mood: TuningDef.Mood = TuningDef.Mood.new()
