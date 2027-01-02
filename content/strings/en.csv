@@ -181,12 +181,14 @@ shift.hud.done,done
 shift.hud.quality,%d%%
 shift.hud.brew_hint,Press Brew to make a cloud.
 shift.hud.moor_hint,Press Moor to tie your cloud to the bollard.
+shift.hud.stray_hint,Bring the stray thundercloud to the Depot.
 shift.event.started,The shift has started.
 shift.event.tickets,New tickets arrived: %d.
 shift.event.bell_warning,The church bell warns: one minute left.
 shift.event.bell,The closing bell rings: the shift is over.
 shift.event.finished,Ticket finished: %s
 shift.event.keep_broken,Promise broken at %s: %s
+shift.event.stray,A stray thundercloud has come up from Harbour Steps.
 shift.brew.title,Brew a cloud
 shift.brew.element,Element: %s
 shift.brew.size,Size: %s

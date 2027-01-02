@@ -845,10 +845,13 @@ func test_joypad_a_confirm_consumes_jump_only_when_confirm_acts() -> void:
 
 ## Done when (P2.8a fix, Step 5): the scene passes its six plot addresses to
 ## the model, so after CONFIRM on the results every ticket on the next board is
-## at an address with a plot.
+## at an address with a plot. P2.8b exempts the second shift's one pinned
+## Harbour Steps Collection ticket (its stray is brought to the Depot, not to a
+## plot); every other next-board ticket is still at an address with a plot.
 func test_next_shift_board_tickets_are_all_at_plot_addresses() -> void:
 	var scene: ShiftScene = await _make_scene()
 	var checked: int = 0
+	var pinned_checked: int = 0
 	var outside: Array[String] = []
 	var seen: Array[String] = []
 	for shift_number: int in 3:
@@ -862,10 +865,16 @@ func test_next_shift_board_tickets_are_all_at_plot_addresses() -> void:
 		assert_eq(scene.shift.phase, ShiftModel.Phase.BOARD, "shift %d is on the board" % scene.shift_index)
 		assert_gt(scene.shift.tickets.size(), 0, "the board of shift %d has tickets" % scene.shift_index)
 		for ticket: TicketBook.Ticket in scene.shift.tickets:
-			checked += 1
 			seen.append("%d:%s@%s" % [scene.shift_index, ticket.line_id, ticket.address_id])
+			if scene.shift_index == 1:
+				assert_eq(ticket.line_id, "harbour_steps_collection", "the second shift's board ticket is the pinned Collection line")
+				assert_eq(ticket.address_id, "harbour_steps", "the pinned Collection ticket is at Harbour Steps")
+				pinned_checked += 1
+				continue
+			checked += 1
 			if scene.town.plot_cells(ticket.address_id).is_empty():
 				outside.append("%d:%s@%s" % [scene.shift_index, ticket.line_id, ticket.address_id])
-	assert_eq(checked, 3, "one board ticket checked on each of shifts 1, 2 and 3")
-	assert_eq(outside.size(), 0, "every ticket on the next boards is at an address with a plot: %s" % str(outside))
-	print("scene plot filter: next boards -> %d tickets checked (%s), %d outside the plots" % [checked, ", ".join(PackedStringArray(seen)), outside.size()])
+	assert_eq(pinned_checked, 1, "the second shift's board holds the one pinned Collection ticket")
+	assert_eq(checked, 2, "one plot-filtered board ticket checked on each of shifts 1 and 3")
+	assert_eq(outside.size(), 0, "every other ticket on the next boards is at an address with a plot: %s" % str(outside))
+	print("scene plot filter: next boards -> %d tickets checked (%s), pinned Collection %d, %d outside the plots" % [checked, ", ".join(PackedStringArray(seen)), pinned_checked, outside.size()])

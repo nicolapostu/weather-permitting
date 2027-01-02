@@ -150,7 +150,8 @@ func _event(kind: String, line_id: String, amount: int = 0) -> ShiftModel.ShiftE
 
 ## The 12 event lines of the fullest shift HUD: started, three arrivals and
 ## three finished tickets (the longest event text a ticket writes), a broken
-## keep, two more arrivals, the bell warning and the bell.
+## keep, one more arrival, the stray thundercloud appearing, the bell warning
+## and the bell.
 func _twelve_events(tickets: Array[TicketBook.Ticket]) -> Array[ShiftModel.ShiftEvent]:
 	var out: Array[ShiftModel.ShiftEvent] = []
 	out.append(_event(ShiftModel.EVENT_STARTED, ""))
@@ -163,14 +164,14 @@ func _twelve_events(tickets: Array[TicketBook.Ticket]) -> Array[ShiftModel.Shift
 		broken.address_id = keep_line.address_id
 		out.append(broken)
 	out.append(_event(ShiftModel.EVENT_TICKETS, "", 1))
-	out.append(_event(ShiftModel.EVENT_TICKETS, "", 1))
+	out.append(_event(ShiftHud.EVENT_STRAY, ""))
 	out.append(_event(ShiftModel.EVENT_BELL_WARNING, ""))
 	out.append(_event(ShiftModel.EVENT_BELL, ""))
 	return out
 
 
-## The shift HUD at its fullest: 3 tickets, 12 event lines, both hints and the
-## no-microphone notice.
+## The shift HUD at its fullest: 3 tickets, 12 event lines, all three hints
+## and the no-microphone notice.
 func _fill_shift_hud() -> Array[TicketBook.Ticket]:
 	var tickets: Array[TicketBook.Ticket] = _tickets()
 	_hud.show_hud()
@@ -189,7 +190,7 @@ func _fill_shift_hud() -> Array[TicketBook.Ticket]:
 	_hud.set_tickets(tickets)
 	for event: ShiftModel.ShiftEvent in _twelve_events(tickets):
 		_hud.push_event(event, tickets)
-	_hud.set_hints(true, true)
+	_hud.set_hints(true, true, true)
 	_hud.show_notice(_content.text("hearing.notice.no_microphone"))
 	return tickets
 
@@ -319,14 +320,14 @@ func test_board_phase_fits_the_1280x800_frame() -> void:
 	print("layout board: %s | board lines %d, smallest HUD label %d px" % [_rects_text(rects), _hud.board_texts().size(), smallest])
 
 
-func test_shift_hud_with_three_tickets_twelve_events_and_both_hints_fits() -> void:
+func test_shift_hud_with_three_tickets_twelve_events_and_all_hints_fits() -> void:
 	await _build()
 	_fill_shift_hud()
 	_hearing.fake_enabled = true
 	await _settle()
 	assert_true(_hud.hud_visible(), "the shift HUD panel is visible")
 	assert_eq(_hud.event_texts().size(), 12, "12 event lines are shown")
-	assert_eq(_hud.visible_hint_texts().size(), 2, "both hints are shown")
+	assert_eq(_hud.visible_hint_texts().size(), 3, "all three hints are shown")
 	assert_true(_hud.notice_visible(), "the notice line is shown")
 	var rects: Dictionary[String, Rect2] = _check_case("shift hud", [])
 	assert_true(rects.has("HudPanel"), "the HUD panel was measured")

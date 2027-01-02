@@ -13,6 +13,14 @@ extends Node3D
 ## nearest plot centre within WENT_OFF_RANGE_M; CONFIRM banks the total, saves
 ## and starts the next shift from the same company with a seed derived from
 ## the run seed and the shift index.
+##
+## Rulings kept here (P2.8b): the second shift pins the Collection ticket as
+## the ticket of its first batch and spawns one stray M Thunder cloud at the
+## bottom edge of town; the stray wanders on a seeded generator (its own, so
+## the ticket draws do not move), is an ordinary cloud on the Weather stepper,
+## and counts as collected on the step it is under control (held or moored)
+## with its centre inside the Depot plot's cells. It is cleared with the other
+## clouds at the end of the shift.
 
 const PLAYER_SCENE: String = "res://src/game/player.tscn"
 const CLOUD_SCENE: String = "res://src/game/cloud.tscn"
@@ -21,6 +29,22 @@ const DEFAULT_RUN_SEED: int = 2027
 const PLAYER_COUNT: int = 1
 ## The board soak, the 3:00 wind and the 6:00 keep dry of the first shift.
 const FIRST_SHIFT_PINNED: Array[String] = ["allotments_soak", "windmill_wind", "laundry_keep_dry"]
+## P2.8b: the second shift pins the Harbour Steps Collection ticket as the
+## ticket of its first batch; its later batches draw at random from the plots.
+const SECOND_SHIFT_PINNED: Array[String] = ["harbour_steps_collection"]
+## The shift that pins the Collection ticket and gets the stray thundercloud.
+const STRAY_SHIFT_INDEX: int = 1
+## The Collection ticket's address. It is not a plot: the stray is brought to
+## the Depot plot instead.
+const STRAY_TICKET_ADDRESS: String = "harbour_steps"
+## The stray: an M Thunder cloud (DESIGN 4: Thunder arrives before its
+## permit; DESIGN 7: a solo stray is M). Never brewed.
+const STRAY_SCENE: String = "res://src/game/stray_cloud.tscn"
+const STRAY_SIZE_ID: String = "m"
+const STRAY_ELEMENT_ID: String = "thunder"
+const STRAY_DEPOT_ADDRESS: String = "depot"
+## The stray's wander generator is seeded from the shift seed plus this.
+const STRAY_SEED_OFFSET: int = 104729
 ## The next shift's seed moves on by SEED_STEP per shift worked.
 const SEED_STEP: int = 7919
 const GATE_RADIUS_M: float = 2.0
@@ -57,6 +81,8 @@ var hearing: Hearing = null
 var hands: Hands = null
 var mood_ring: MoodRing = null
 var settings_panel: SettingsPanel = null
+## The second shift's stray thundercloud while it is in the world, else null.
+var stray: StrayCloud = null
 var run_seed: int = DEFAULT_RUN_SEED
 var save_folder: String = CompanyStore.DEFAULT_FOLDER
 ## Where the settings panel keeps settings.json; set before the scene enters
@@ -66,6 +92,7 @@ var shift_index: int = 0
 var gate_position: Vector3 = Vector3.ZERO
 var brew_spot: Vector3 = Vector3.ZERO
 var spawn_position: Vector3 = Vector3.ZERO
+var depot_center: Vector3 = Vector3.ZERO
 var missing_inputs_total: int = 0
 
 var _built: bool = false
@@ -202,6 +229,8 @@ func start_shift() -> void:
 	hud.show_hud()
 	shift.start()
 	_drain_events()
+	if shift_index == STRAY_SHIFT_INDEX:
+		_spawn_stray()
 	hud.set_hints(false, false)
 	_update_hud()
 
@@ -222,6 +251,7 @@ func _build_world() -> void:
 	gate_position = town.cell_to_world(GATE_CELL.y * GroundGrid.SIZE + GATE_CELL.x)
 	brew_spot = town.cell_to_world(BREW_CELL.y * GroundGrid.SIZE + BREW_CELL.x)
 	spawn_position = Vector3(SPAWN_XZ.x, town.height_at(SPAWN_XZ.x, SPAWN_XZ.y) + 0.05, SPAWN_XZ.y)
+	depot_center = town.plot_center(STRAY_DEPOT_ADDRESS)
 	player = player_packed.instantiate() as PlayerBody
 	if player == null:
 		Log.error(LOG_CATEGORY, "player scene is not a PlayerBody")
@@ -290,6 +320,8 @@ func _build_shift() -> void:
 	var pinned: Array[String] = []
 	if shift_index == 0:
 		pinned = FIRST_SHIFT_PINNED.duplicate()
+	elif shift_index == STRAY_SHIFT_INDEX:
+		pinned = SECOND_SHIFT_PINNED.duplicate()
 	# Only tickets at the six plots can be served in this scene: random draws
 	# stay on the town's plot addresses (the pinned lines are exempt).
 	var plot_addresses: Array[String] = town.PLOT_ORDER.duplicate()
@@ -369,6 +401,14 @@ func _fill_inputs() -> void:
 		var input: TicketBook.PlotInput = shift.input_for(address_id)
 		input.cells = cells
 		input.wind = weather.wind_at(town.plot_center(address_id)) != Vector3.ZERO
+	# The Collection ticket's address is not a plot. Asking for it every step
+	# keeps missing_inputs at zero, and the stray counts as collected on the
+	# step it is under control at the Depot: held or moored with its centre
+	# inside the Depot plot's cells.
+	var stray_input: TicketBook.PlotInput = shift.input_for(STRAY_TICKET_ADDRESS)
+	stray_input.stray_collected = _stray_collected_now()
+	if stray_input.stray_collected and stray != null and not stray.is_home():
+		stray.mark_home(Vector2(depot_center.x, depot_center.z))
 
 
 func _update_cloud_ground() -> void:
@@ -558,6 +598,64 @@ func _spawn_cloud(size_id: String, element_id: String) -> CloudBody:
 	return cloud
 
 
+## P2.8b: spawns the second shift's stray M Thunder cloud at the bottom edge of
+## town, driven by its own seeded generator, and puts the appearing line on the
+## HUD. It is added to the Weather stepper like any cloud.
+func _spawn_stray() -> void:
+	if stray != null:
+		return
+	var packed: PackedScene = load(STRAY_SCENE) as PackedScene
+	if packed == null:
+		Log.error(LOG_CATEGORY, "stray cloud scene failed to load")
+		return
+	var cloud: StrayCloud = packed.instantiate() as StrayCloud
+	if cloud == null:
+		Log.error(LOG_CATEGORY, "stray cloud scene is not a StrayCloud")
+		return
+	cloud.configure(content, STRAY_SIZE_ID, STRAY_ELEMENT_ID)
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = _seed_for(shift_index) + STRAY_SEED_OFFSET
+	var at_xz: Vector2 = cloud.begin_wander(rng)
+	add_child(cloud)
+	var ground: float = town.height_at(at_xz.x, at_xz.y)
+	cloud.ground_y = ground
+	var at: Vector3 = Vector3(at_xz.x, ground + cloud.altitude_m(), at_xz.y)
+	cloud.global_position = at
+	cloud.linear_velocity = Vector3.ZERO
+	cloud.set_spawn_position(at)
+	weather.add_cloud(cloud)
+	stray = cloud
+	_push_stray_event()
+
+
+## True when the stray is under control (a rope holds it, held or moored) with
+## its centre inside the Depot plot's cells.
+func _stray_collected_now() -> bool:
+	if stray == null or town == null or not is_instance_valid(stray) or stray.is_dropped():
+		return false
+	var cell: int = town.world_to_cell(stray.global_position)
+	if cell < 0:
+		return false
+	return town.plot_cells(STRAY_DEPOT_ADDRESS).has(cell)
+
+
+## The HUD event line when the stray appears. The scene owns the stray, so it
+## pushes this event straight to the HUD, after the shift's own events of the
+## same tick.
+func _push_stray_event() -> void:
+	if hud == null or shift == null:
+		return
+	var event: ShiftModel.ShiftEvent = ShiftModel.ShiftEvent.new()
+	event.kind = ShiftHud.EVENT_STRAY
+	event.time_s = shift.time_s
+	hud.push_event(event, shift.tickets)
+
+
+## The HUD shows the stray hint while the stray is loose (not yet home).
+func _stray_hint_needed() -> bool:
+	return stray != null and is_instance_valid(stray) and not stray.is_home()
+
+
 func _moor() -> void:
 	if player == null or town == null:
 		return
@@ -633,6 +731,7 @@ func _clear_clouds() -> void:
 		weather.remove_cloud(cloud)
 		remove_child(cloud)
 		cloud.queue_free()
+	stray = null
 
 
 func _update_hud() -> void:
@@ -643,7 +742,7 @@ func _update_hud() -> void:
 	hud.set_clock(_shift_length_s - shift.time_s)
 	hud.set_tickets(shift.tickets)
 	var active: bool = not _brew_open
-	hud.set_hints(active and near_brew_spot(), active and not held_ropes().is_empty() and nearest_bollard_in_reach() >= 0)
+	hud.set_hints(active and near_brew_spot(), active and not held_ropes().is_empty() and nearest_bollard_in_reach() >= 0, active and _stray_hint_needed())
 
 
 func _horizontal_distance(first: Vector3, second: Vector3) -> float:

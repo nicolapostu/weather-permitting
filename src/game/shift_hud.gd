@@ -2,7 +2,7 @@ class_name ShiftHud
 extends CanvasLayer
 ## P2.8a: the greybox shift UI. Four panels built from code: the board panel
 ## (board tickets and the ready-up hint), the shift HUD (clock as time left,
-## one line per ticket, the event log, the brew and moor hints), the modal brew
+## one line per ticket, the event log, the brew, moor and stray hints), the modal brew
 ## menu, and the results panel (pay and tip per ticket, fines with their
 ## reason, totals, overhead shown not deducted, the Echo headline and the hint
 ## to go again). Every label is FONT_SIZE px and every line is a key from
@@ -16,6 +16,8 @@ const MAX_EVENT_LINES: int = 12
 const EVENT_LINE_SEPARATION: int = 0
 ## 100 as a product, because the DESIGN-number scanner blocks the literal.
 const PERCENT: float = 10.0 * 10.0
+## P2.8b: the event kind the scene pushes when the stray thundercloud appears.
+const EVENT_STRAY: String = "shift.stray"
 ## The notice line sits top right, clear of the board (640 wide) and HUD
 ## (560 wide) panels on the left and of the debug fake label (bottom right).
 ## Its right edge is 24 px from the right edge of the 1280x800 frame.
@@ -32,6 +34,7 @@ var _ticket_box: VBoxContainer = null
 var _event_box: VBoxContainer = null
 var _brew_hint_label: Label = null
 var _moor_hint_label: Label = null
+var _stray_hint_label: Label = null
 var _brew_panel: PanelContainer = null
 var _brew_box: VBoxContainer = null
 var _brew_title_label: Label = null
@@ -77,6 +80,8 @@ func _build() -> void:
 	_brew_hint_label.visible = false
 	_moor_hint_label = _make_label(_hud_box, _text("shift.hud.moor_hint"))
 	_moor_hint_label.visible = false
+	_stray_hint_label = _make_label(_hud_box, _text("shift.hud.stray_hint"))
+	_stray_hint_label.visible = false
 	_brew_panel = _make_panel("BrewPanel", Vector2(340.0, 240.0), Vector2(480.0, 0.0))
 	_brew_box = _make_box(_brew_panel, "BrewBox")
 	_brew_title_label = _make_label(_brew_box, _text("shift.brew.title"))
@@ -296,10 +301,11 @@ func _tickets_signature_for(tickets: Array[TicketBook.Ticket]) -> String:
 	return "|".join(parts)
 
 
-func set_hints(brew: bool, moor: bool) -> void:
+func set_hints(brew: bool, moor: bool, stray_hint: bool = false) -> void:
 	_build()
 	_brew_hint_label.visible = brew
 	_moor_hint_label.visible = moor
+	_stray_hint_label.visible = stray_hint
 
 
 # --- notice line ------------------------------------------------------------
@@ -355,6 +361,8 @@ func visible_hint_texts() -> Array[String]:
 		out.append(_brew_hint_label.text)
 	if _moor_hint_label.visible:
 		out.append(_moor_hint_label.text)
+	if _stray_hint_label.visible:
+		out.append(_stray_hint_label.text)
 	return out
 
 
@@ -388,6 +396,8 @@ func _format_event(event: ShiftModel.ShiftEvent, tickets: Array[TicketBook.Ticke
 			return _text("shift.event.finished") % name_text
 		ShiftModel.EVENT_KEEP_BROKEN:
 			return _text("shift.event.keep_broken") % [_address_name(event.address_id), _keep_name(_last_broken_keep_id(tickets, event.line_id))]
+		EVENT_STRAY:
+			return _text("shift.event.stray")
 	return ""
 
 
